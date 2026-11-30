@@ -3,40 +3,43 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Food Truck Booking System - Alturas Capital Partners</title>
+  <title>2027 Food Truck Booking Portal - Alturas Capital Partners</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #050609;
-      --surface: #0b0d14;
-      --card: #101521;
-      --card-2: #151b2a;
+      --bg: #07090f;
+      --surface: #0e131f;
+      --card: #131a29;
+      --card-2: #192236;
       --accent: #2f6fd1;
       --accent-light: #78a8ff;
-      --danger: #ff6363;
-      --success: #44d69b;
+      --danger: #ff6b6b;
+      --success: #3dd68c;
+      --warning: #f5b942;
       --text: #f4f7fb;
-      --muted: #a8b0c2;
-      --border: #263045;
-      --shadow: 0 22px 60px rgba(0, 0, 0, 0.38);
-      --radius: 8px;
+      --muted: #9aa5bc;
+      --border: #253149;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      --radius: 10px;
     }
 
     html.light-mode {
-      --bg: #f6f8fc;
+      --bg: #f4f7fc;
       --surface: #ffffff;
       --card: #ffffff;
       --card-2: #eef3fb;
-      --accent: #2f6fd1;
-      --accent-light: #1957ad;
-      --danger: #b91c1c;
-      --success: #047857;
+      --accent: #2563eb;
+      --accent-light: #1d4ed8;
+      --danger: #dc2626;
+      --success: #059669;
+      --warning: #d97706;
       --text: #111827;
       --muted: #4b5563;
-      --border: #b8c7dd;
-      --shadow: 0 22px 60px rgba(30, 41, 59, 0.14);
+      --border: #cbd5e1;
+      --shadow: 0 18px 42px rgba(15, 23, 42, 0.08);
     }
 
     * {
@@ -45,45 +48,19 @@
       padding: 0;
     }
 
-    html {
-      scroll-behavior: smooth;
-    }
-
     body {
       min-height: 100vh;
-      overflow-x: hidden;
       background:
-        radial-gradient(circle at top left, rgba(47, 111, 209, 0.15), transparent 32rem),
-        linear-gradient(135deg, #050609 0%, #0b0d14 52%, #050609 100%);
+        radial-gradient(circle at top left, rgba(47, 111, 209, 0.14), transparent 34rem),
+        var(--bg);
       color: var(--text);
-      font-family: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-weight: 400;
-      transition: background 0.3s ease, color 0.3s ease;
+      font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      transition: background 0.25s ease, color 0.25s ease;
     }
 
-    html.light-mode body {
-      background:
-        radial-gradient(circle at top left, rgba(47, 111, 209, 0.08), transparent 32rem),
-        linear-gradient(135deg, #ffffff 0%, #f3f4f6 52%, #ffffff 100%);
-    }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: 10;
-      pointer-events: none;
-      opacity: 0.14;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.55'/%3E%3C/svg%3E");
-    }
-
-    button,
-    input,
-    select {
+    button, input, select {
       font: inherit;
-    }
-
-    button {
       color: inherit;
     }
 
@@ -91,4523 +68,1464 @@
       display: none !important;
     }
 
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-
+    /* Header */
     .app-header {
       position: sticky;
       top: 0;
-      z-index: 200;
+      z-index: 100;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 24px;
-      min-height: 72px;
-      padding: 0 40px;
-      background: rgba(11, 13, 20, 0.9);
+      gap: 16px;
+      padding: 14px 32px;
+      background: rgba(14, 19, 31, 0.92);
       border-bottom: 1px solid var(--border);
-      backdrop-filter: blur(14px);
-      transition: background 0.3s ease, border-color 0.3s ease;
+      backdrop-filter: blur(12px);
     }
 
     html.light-mode .app-header {
-      background: rgba(255, 255, 255, 0.95);
-      box-shadow: 0 10px 30px rgba(30, 41, 59, 0.08);
+      background: rgba(255, 255, 255, 0.94);
     }
 
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      color: inherit;
-      text-decoration: none;
-      min-width: 0;
-    }
-
-    .logo-badge {
-      display: grid;
-      width: 86px;
-      height: 50px;
-      flex: 0 0 auto;
-      place-items: center;
-      border: 0;
-      border-radius: 0;
-      background: transparent;
-      color: var(--accent-light);
-      font-size: 24px;
-      overflow: hidden;
-      transition: background 0.3s ease, border-color 0.3s ease;
-    }
-
-    .logo-image {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      padding: 0;
-    }
-
-    html.light-mode .logo-badge {
-      border-color: transparent;
-      background: transparent;
-    }
-
-    .logo-copy {
-      display: flex;
-      min-width: 0;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .logo-main {
-      display: block;
-      overflow: hidden;
-      color: #fff;
-      font-family: "Bebas Neue", sans-serif;
-      font-size: 16px;
-      line-height: 1;
-      letter-spacing: 1.2px;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      transition: color 0.3s ease;
-    }
-
-    html.light-mode .logo-main {
-      color: #1f2937;
-    }
-
-    .logo-sub {
-      display: block;
-      color: var(--muted);
-      font-size: 9.5px;
-      font-weight: 700;
-      letter-spacing: 1.6px;
-      line-height: 1.25;
-      text-transform: uppercase;
-    }
-
-    .header-controls {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .refresh-section {
+    .brand {
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 0 16px;
-      border-left: 1px solid var(--border);
-      border-right: 1px solid var(--border);
     }
 
-    .refresh-time {
+    .brand-logo {
+      width: 68px;
+      height: 40px;
+      object-fit: contain;
+    }
+
+    .brand-title {
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 20px;
+      letter-spacing: 1.4px;
+      line-height: 1;
+    }
+
+    .brand-sub {
       color: var(--muted);
-      font-size: 12px;
-      letter-spacing: 0.5px;
-    }
-
-    .current-date-time {
-      color: var(--accent-light);
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      white-space: nowrap;
-    }
-
-    .refresh-divider {
-      color: var(--border);
-      font-weight: 800;
-    }
-
-    .refresh-btn {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-height: 36px;
-      padding: 6px 12px;
-      border: 1px solid rgba(120, 168, 255, 0.28);
-      border-radius: 6px;
-      background: transparent;
-      color: var(--muted);
-      cursor: pointer;
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.8px;
+      letter-spacing: 1.2px;
       text-transform: uppercase;
-      transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
     }
 
-    .refresh-btn:hover,
-    .refresh-btn:focus-visible {
-      border-color: var(--accent-light);
-      background: rgba(47, 111, 209, 0.1);
-      color: var(--accent-light);
-      outline: none;
-    }
-
-    .refresh-icon {
-      width: 14px;
-      height: 14px;
-      display: inline-block;
-      transition: transform 0.3s ease;
-    }
-
-    .refresh-btn.loading .refresh-icon {
-      animation: spin 1s linear infinite;
-    }
-
-    @keyframes spin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    .theme-toggle {
+    .header-right {
       display: flex;
       align-items: center;
-      justify-content: center;
-      width: 40px;
-      height: 40px;
-      border: 1px solid rgba(120, 168, 255, 0.28);
-      border-radius: 6px;
-      background: transparent;
-      color: var(--accent-light);
-      cursor: pointer;
-      font-size: 22px;
-      transition: border-color 0.18s ease, background 0.18s ease;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
-    .theme-toggle:hover,
-    .theme-toggle:focus-visible {
-      border-color: var(--accent-light);
-      background: rgba(47, 111, 209, 0.1);
-      outline: none;
+    .quota-pill {
+      padding: 6px 12px;
+      border: 1px solid rgba(61, 214, 140, 0.35);
+      border-radius: 999px;
+      background: rgba(61, 214, 140, 0.1);
+      color: var(--success);
+      font-size: 12px;
+      font-weight: 700;
     }
 
-    .theme-toggle svg {
-      width: 1em;
-      height: 1em;
-      overflow: visible;
-      transition: transform 0.4s ease;
+    .quota-pill.full {
+      border-color: rgba(255, 107, 107, 0.35);
+      background: rgba(255, 107, 107, 0.1);
+      color: var(--danger);
     }
 
-    .theme-spin-mask {
-      transform-origin: center;
-      transition: transform 0.4s ease;
-    }
-
-    .theme-spin-core {
-      transform-origin: center;
-      transition: transform 0.4s ease;
-    }
-
-    .theme-spin-ray {
-      transform-origin: center;
-      transition: transform 0.4s ease, opacity 0.24s ease;
-    }
-
-    html:not(.light-mode) .theme-spin-mask {
-      transform: translate(-3.25px, 0.5px);
-    }
-
-    html:not(.light-mode) .theme-toggle svg {
-      transform: rotate(180deg);
-    }
-
-    html:not(.light-mode) .theme-spin-core {
-      transform: scale(1.7);
-    }
-
-    html:not(.light-mode) .theme-spin-ray {
-      opacity: 0;
-      transform: rotate(45deg) scale(0);
-    }
-
-    .header-vendor {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      min-width: 0;
-    }
-
-    .vendor-name {
-      overflow: hidden;
-      max-width: 220px;
+    .vendor-badge {
       color: var(--accent-light);
       font-size: 13px;
       font-weight: 700;
-      letter-spacing: 0.8px;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
 
-    .plain-btn,
-    .logout-btn,
-    .details-close-btn {
-      min-height: 40px;
-      padding: 10px 16px;
-      border: 1px solid rgba(120, 168, 255, 0.28);
-      border-radius: 6px;
+    .btn-ghost {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
       background: transparent;
       color: var(--muted);
       cursor: pointer;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
-      letter-spacing: 1px;
-      text-transform: uppercase;
       transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
     }
 
-    .plain-btn:hover,
-    .logout-btn:hover,
-    .details-close-btn:hover,
-    .plain-btn:focus-visible,
-    .logout-btn:focus-visible,
-    .details-close-btn:focus-visible {
+    .btn-ghost:hover {
       border-color: var(--accent-light);
-      background: rgba(47, 111, 209, 0.1);
       color: var(--accent-light);
-      outline: none;
-    }
-
-    .login-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 1000;
-      display: grid;
-      place-items: center;
-      overflow-y: auto;
-      padding: 20px;
-      background:
-        radial-gradient(circle at 20% 0%, rgba(47, 111, 209, 0.22), transparent 28rem),
-        linear-gradient(135deg, #050609 0%, #111827 58%, #050609 100%);
-      transition: background 0.3s ease;
-    }
-
-    html.light-mode .login-screen {
-      background:
-        radial-gradient(circle at 20% 0%, rgba(47, 111, 209, 0.12), transparent 28rem),
-        linear-gradient(135deg, #ffffff 0%, #f3f4f6 58%, #ffffff 100%);
-    }
-
-    .login-container {
-      width: min(480px, 100%);
-    }
-
-    .login-card {
-      padding: 42px 38px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: linear-gradient(135deg, rgba(47, 111, 209, 0.12), rgba(16, 21, 33, 0.78));
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(14px);
-      transition: background 0.3s ease, border-color 0.3s ease;
-    }
-
-    html.light-mode .login-card {
-      background: #ffffff;
-      border-color: var(--border);
-    }
-
-    .login-header {
-      margin-bottom: 34px;
-      text-align: center;
-    }
-
-    .login-logo {
-      display: grid;
-      width: 60px;
-      height: 60px;
-      place-items: center;
-      margin: 0 auto 18px;
-      border: 1px solid rgba(120, 168, 255, 0.24);
-      border-radius: var(--radius);
-      background: rgba(47, 111, 209, 0.13);
-      font-size: 31px;
-      transition: background 0.3s ease, border-color 0.3s ease;
-    }
-
-    html.light-mode .login-logo {
-      border-color: rgba(47, 111, 209, 0.3);
       background: rgba(47, 111, 209, 0.08);
     }
 
-    .login-title {
-      margin-bottom: 8px;
+    /* Login / PIN Screen */
+    .auth-screen {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .auth-card {
+      width: min(440px, 100%);
+      padding: 36px 32px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .auth-icon {
+      font-size: 36px;
+      margin-bottom: 10px;
+    }
+
+    .auth-title {
       font-family: "Bebas Neue", sans-serif;
       font-size: 34px;
-      letter-spacing: 2px;
-      transition: color 0.3s ease;
+      letter-spacing: 1.6px;
+      line-height: 1.05;
     }
 
-    .login-subtitle {
+    .auth-subtitle {
       color: var(--muted);
       font-size: 13px;
-      letter-spacing: 0.8px;
+      margin-top: 4px;
     }
 
-    .login-section {
-      margin-bottom: 26px;
-    }
-
-    .register-truck-btn {
-      width: 100%;
-      margin-top: 12px;
-      color: var(--success);
-      border-color: rgba(68, 214, 155, 0.34);
-    }
-
-    .register-truck-btn:hover,
-    .register-truck-btn:focus-visible {
-      color: #03110b;
-      border-color: var(--success);
-      background: var(--success);
-    }
-
-    .section-label {
-      margin-bottom: 14px;
-      color: var(--accent-light);
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 1.8px;
-      text-transform: uppercase;
-    }
-
-    .trucks-list {
-      display: grid;
-      gap: 9px;
-    }
-
-    .truck-select {
-      width: 100%;
-      min-height: 56px;
-      padding: 14px 16px;
-      border: 1px solid rgba(120, 168, 255, 0.28);
-      border-radius: var(--radius);
-      background: rgba(47, 111, 209, 0.08);
-      color: var(--text);
-      cursor: pointer;
-      font-size: 15px;
-      font-weight: 700;
-      text-align: center;
-      transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    .truck-select:focus {
-      border-color: var(--accent-light);
-      box-shadow: 0 0 0 3px rgba(120, 168, 255, 0.1);
-      outline: none;
-    }
-
-    .truck-select option {
-      background: var(--card);
-      color: var(--text);
-    }
-
-    html.light-mode .truck-select {
-      background: #ffffff;
-      border-color: var(--border);
-      color: var(--text);
-    }
-
-    .truck-option {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      min-height: 54px;
-      padding: 14px 17px;
-      border: 1px solid rgba(120, 168, 255, 0.22);
-      border-radius: var(--radius);
-      background: rgba(47, 111, 209, 0.08);
-      color: var(--text);
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 700;
-      text-align: left;
-      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
-    }
-
-    .truck-option::after {
-      content: "Select";
-      color: var(--muted);
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-    }
-
-    .truck-option:hover,
-    .truck-option:focus-visible {
-      border-color: var(--accent-light);
-      background: rgba(47, 111, 209, 0.16);
-      color: #fff;
-      outline: none;
-      transform: translateY(-1px);
-    }
-
-    html.light-mode .truck-option:hover,
-    html.light-mode .truck-option:focus-visible {
-      color: var(--text);
-    }
-
-    .truck-option.selected {
-      border-color: var(--accent);
-      background: var(--accent);
-      color: #fff;
-      box-shadow: 0 14px 30px rgba(47, 111, 209, 0.24);
-    }
-
-    .truck-option.selected::after {
-      content: "Selected";
-      color: #fff;
-    }
-
-    .password-section {
-      display: none;
-      animation: slide-down 0.22s ease;
-    }
-
-    .password-section.show {
-      display: block;
-    }
-
-    .registration-panel {
-      animation: fade-in 0.24s ease;
-    }
-
-    .registration-header {
-      margin-bottom: 28px;
-    }
-
-    .registration-form {
-      display: grid;
-      gap: 16px;
-    }
-
-    .form-field {
-      display: grid;
-      gap: 8px;
-    }
-
-    .form-field label {
-      color: var(--accent-light);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
-    }
-
-    .text-input,
-    .file-input {
-      width: 100%;
-      min-height: 48px;
-      padding: 13px 15px;
-      border: 1px solid rgba(120, 168, 255, 0.28);
-      border-radius: var(--radius);
-      background: rgba(0, 0, 0, 0.26);
-      color: var(--text);
-      font-size: 14px;
-      transition: border-color 0.3s ease, background 0.3s ease, color 0.3s ease;
-    }
-
-    html.light-mode .text-input,
-    html.light-mode .file-input {
-      background: rgba(0, 0, 0, 0.04);
-      border-color: rgba(47, 111, 209, 0.2);
-    }
-
-    .file-input {
-      padding: 11px 13px;
-      color: var(--muted);
-    }
-
-    .text-input:focus,
-    .file-input:focus {
-      border-color: var(--accent-light);
-      box-shadow: 0 0 0 3px rgba(120, 168, 255, 0.1);
-      outline: none;
-    }
-
-    .registration-actions {
-      display: grid;
-      grid-template-columns: 0.8fr 1fr;
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    @keyframes slide-down {
-      from {
-        opacity: 0;
-        transform: translateY(-8px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .password-input {
-      width: 100%;
-      min-height: 48px;
-      margin-bottom: 10px;
-      padding: 13px 15px;
-      border: 1px solid rgba(120, 168, 255, 0.28);
-      border-radius: var(--radius);
-      background: rgba(0, 0, 0, 0.26);
-      color: var(--text);
-      font-size: 14px;
-      transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    html.light-mode .password-input {
-      background: rgba(0, 0, 0, 0.04);
-      border-color: rgba(47, 111, 209, 0.2);
-    }
-
-    .password-input:focus {
-      border-color: var(--accent-light);
-      background: rgba(47, 111, 209, 0.11);
-      box-shadow: 0 0 0 3px rgba(120, 168, 255, 0.1);
-      outline: none;
-    }
-
-    .field-note,
-    .status-line {
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.55;
-    }
-
-    .status-line {
-      min-height: 20px;
-      margin-top: 12px;
-      color: var(--accent-light);
-    }
-
-    .login-actions {
-      display: grid;
-      gap: 10px;
-      margin-top: 18px;
-    }
-
-    .primary-action,
-    .submit-btn,
-    .btn {
-      min-height: 48px;
-      padding: 14px 22px;
-      border: 1px solid var(--accent);
-      border-radius: var(--radius);
-      background: var(--accent);
-      color: #fff;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 1.5px;
-      text-align: center;
-      text-transform: uppercase;
-      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
-    }
-
-    .primary-action:hover:not(:disabled),
-    .submit-btn:hover:not(:disabled),
-    .btn-primary:hover:not(:disabled),
-    .primary-action:focus-visible,
-    .submit-btn:focus-visible,
-    .btn-primary:focus-visible {
-      border-color: var(--accent-light);
-      background: var(--accent-light);
-      box-shadow: 0 14px 34px rgba(47, 111, 209, 0.3);
-      color: #07101d;
-      outline: none;
-      transform: translateY(-2px);
-    }
-
-    .submit-btn {
-      border-color: var(--success);
-      background: var(--success);
-      color: #fff;
-    }
-
-    html.light-mode .submit-btn {
-      color: #fff;
-    }
-
-    .submit-btn:hover:not(:disabled),
-    .submit-btn:focus-visible {
-      border-color: #74edba;
-      background: #74edba;
-      box-shadow: 0 14px 34px rgba(68, 214, 155, 0.25);
-      color: #03110b;
-    }
-
-    .primary-action:disabled,
-    .submit-btn:disabled,
-    .btn:disabled {
-      cursor: not-allowed;
-      opacity: 0.48;
-      transform: none;
-    }
-
-    .secondary-action,
-    .btn-secondary {
-      border-color: rgba(120, 168, 255, 0.34);
-      background: transparent;
-      color: var(--accent-light);
-    }
-
-    .secondary-action:hover,
-    .btn-secondary:hover,
-    .secondary-action:focus-visible,
-    .btn-secondary:focus-visible {
-      border-color: var(--accent-light);
-      background: rgba(47, 111, 209, 0.12);
-      color: #fff;
-      outline: none;
-      transform: translateY(-1px);
-    }
-
-    html.light-mode .secondary-action:hover,
-    html.light-mode .btn-secondary:hover,
-    html.light-mode .secondary-action:focus-visible,
-    html.light-mode .btn-secondary:focus-visible {
-      color: var(--accent-light);
-    }
-
-    .main-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
-      gap: 30px;
-      width: min(1400px, 100%);
-      min-height: calc(100vh - 72px);
-      margin: 0 auto;
-      padding: 54px 36px;
-    }
-
-    .main-content {
-      min-width: 0;
-    }
-
-    .hero {
-      margin-bottom: 52px;
-      padding: 44px 0 24px;
-      text-align: left;
-    }
-
-    .hero-eyebrow {
-      margin-bottom: 12px;
-      color: var(--accent-light);
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 5px;
-      text-transform: uppercase;
-    }
-
-    .hero-rule {
-      width: 40px;
-      height: 3px;
-      margin: 0 0 26px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent), transparent);
-    }
-
-    .hero h2 {
-      max-width: 880px;
-      margin-bottom: 22px;
-      color: #fff;
-      font-family: "Bebas Neue", sans-serif;
-      font-size: clamp(76px, 10vw, 126px);
-      font-weight: 400;
-      line-height: 0.92;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      transition: color 0.3s ease;
-    }
-
-    html.light-mode .hero h2 {
-      color: var(--text);
-    }
-
-    .hero h2 span {
-      display: block;
-      color: var(--accent-light);
-    }
-
-    .hero-sub {
-      max-width: 560px;
-      margin: 0 0 34px;
-      color: var(--muted);
-      font-size: 16px;
-      line-height: 1.7;
-    }
-
-    .view-toggle {
-      display: inline-flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      padding: 6px;
-      border: 1px solid rgba(120, 168, 255, 0.22);
-      border-radius: var(--radius);
-      background: rgba(47, 111, 209, 0.08);
-      transition: border-color 0.3s ease, background 0.3s ease;
-    }
-
-    html.light-mode .view-toggle {
-      border-color: rgba(47, 111, 209, 0.2);
-      background: rgba(47, 111, 209, 0.05);
-    }
-
-    .toggle-btn {
-      min-height: 42px;
-      padding: 11px 20px;
-      border: 0;
-      border-radius: 6px;
-      background: transparent;
-      color: var(--muted);
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 1.4px;
-      text-transform: uppercase;
-      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    .toggle-btn.active,
-    .toggle-btn[aria-pressed="true"] {
-      background: var(--accent);
-      color: #fff;
-      box-shadow: 0 10px 26px rgba(47, 111, 209, 0.24);
-    }
-
-    .toggle-btn:focus-visible {
-      outline: 2px solid var(--accent-light);
-      outline-offset: 2px;
-    }
-
-    .view-section {
-      animation: fade-in 0.24s ease;
-    }
-
-    @keyframes fade-in {
-      from {
-        opacity: 0;
-      }
-
-      to {
-        opacity: 1;
-      }
-    }
-
-    .carousel-wrapper {
-      width: min(740px, 100%);
-      margin: 0 auto;
-    }
-
-    .property-card-large,
-    .detail-card,
-    .calendar-section,
-    .booked-panel,
-    .details-modal-card {
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: linear-gradient(135deg, rgba(47, 111, 209, 0.12), rgba(16, 21, 33, 0.74));
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(14px);
-      transition: background 0.3s ease, border-color 0.3s ease;
-    }
-
-    html.light-mode .property-card-large,
-    html.light-mode .detail-card,
-    html.light-mode .calendar-section,
-    html.light-mode .booked-panel,
-    html.light-mode .details-modal-card {
-      background: #ffffff;
-      border-color: var(--border);
-    }
-
-    .property-card-large {
-      overflow: hidden;
-    }
-
-    .property-card-large.property-switch-forward {
-      animation: property-switch-forward 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .property-card-large.property-switch-backward {
-      animation: property-switch-backward 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    @keyframes property-switch-forward {
-      from {
-        opacity: 0.72;
-        transform: translateX(24px) scale(0.985);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateX(0) scale(1);
-      }
-    }
-
-    @keyframes property-switch-backward {
-      from {
-        opacity: 0.72;
-        transform: translateX(-24px) scale(0.985);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateX(0) scale(1);
-      }
-    }
-
-    .card-image-large {
-      position: relative;
-      display: grid;
-      min-height: 260px;
-      aspect-ratio: 16 / 9;
-      place-items: center;
-      overflow: hidden;
-      background:
-        linear-gradient(135deg, rgba(4, 7, 13, 0.1), rgba(21, 27, 42, 0.55)),
-        var(--property-gradient, linear-gradient(135deg, #14233f, #152238));
-    }
-
-    .property-photo {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      opacity: 0;
-      transform: translateX(0);
-      transition: none;
-      will-change: opacity, transform;
-    }
-
-    .has-photo .property-photo {
-      opacity: 1;
-    }
-
-    .card-image-large .property-photo-next {
-      z-index: 2;
-      opacity: 0;
-    }
-
-    .card-image-large.photo-slide-forward .property-photo-current {
-      animation: photo-current-left 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    .card-image-large.photo-slide-forward .property-photo-next {
-      opacity: 1;
-      animation: photo-next-from-right 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    .card-image-large.photo-slide-backward .property-photo-current {
-      animation: photo-current-right 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    .card-image-large.photo-slide-backward .property-photo-next {
-      opacity: 1;
-      animation: photo-next-from-left 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    @keyframes photo-current-left {
-      from { transform: translateX(0); opacity: 1; }
-      to { transform: translateX(-100%); opacity: 1; }
-    }
-
-    @keyframes photo-next-from-right {
-      from { transform: translateX(100%); opacity: 1; }
-      to { transform: translateX(0); opacity: 1; }
-    }
-
-    @keyframes photo-current-right {
-      from { transform: translateX(0); opacity: 1; }
-      to { transform: translateX(100%); opacity: 1; }
-    }
-
-    @keyframes photo-next-from-left {
-      from { transform: translateX(-100%); opacity: 1; }
-      to { transform: translateX(0); opacity: 1; }
-    }
-
-    .has-photo .property-mark {
-      display: none;
-    }
-
-    .card-image-large::before,
-    .card-image::before,
-    .detail-image::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background:
-        linear-gradient(115deg, transparent 0 42%, rgba(255, 255, 255, 0.08) 42% 43%, transparent 43% 100%),
-        radial-gradient(circle at 78% 20%, rgba(255, 255, 255, 0.18), transparent 22rem);
-    }
-
-    .card-image-large.has-photo::before,
-    .card-image.has-photo::before,
-    .detail-image.has-photo::before {
-      background: linear-gradient(180deg, rgba(5, 6, 9, 0.04), rgba(5, 6, 9, 0.28));
-      z-index: 1;
-    }
-
-    .image-controls {
-      position: absolute;
-      right: 18px;
-      bottom: 18px;
-      z-index: 3;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 999px;
-      background: rgba(5, 6, 9, 0.62);
-      color: #ffffff;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
-      backdrop-filter: blur(10px);
-    }
-
-    .image-controls.hidden {
-      display: none;
-    }
-
-    .image-control-btn {
-      display: grid;
-      width: 32px;
-      height: 32px;
-      place-items: center;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      color: #ffffff;
-      cursor: pointer;
-      font-size: 19px;
-      line-height: 1;
-      transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
-    }
-
-    .image-control-btn:hover,
-    .image-control-btn:focus-visible {
-      border-color: rgba(255, 255, 255, 0.8);
-      background: rgba(255, 255, 255, 0.18);
-      outline: none;
-      transform: translateY(-1px);
-    }
-
-    .image-counter {
-      min-width: 44px;
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-      text-align: center;
-      text-transform: uppercase;
-    }
-
-    .image-progress {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 4;
-      height: 4px;
-      overflow: hidden;
-      background: rgba(255, 255, 255, 0.14);
-    }
-
-    .image-progress.hidden {
-      display: none;
-    }
-
-    .image-progress span {
-      display: block;
-      width: 0;
-      height: 100%;
-      background: linear-gradient(90deg, var(--accent-light), var(--success));
-      box-shadow: 0 0 18px rgba(120, 168, 255, 0.48);
-    }
-
-    .image-progress.is-running span {
-      animation: gallery-progress var(--gallery-duration, 6500ms) linear forwards;
-    }
-
-    @keyframes gallery-progress {
-      from {
-        width: 0;
-      }
-
-      to {
-        width: 100%;
-      }
-    }
-
-    .property-mark {
-      position: relative;
-      display: grid;
-      width: 112px;
-      height: 112px;
-      place-items: center;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 24px;
-      background: rgba(5, 6, 9, 0.32);
-      color: #fff;
-      font-family: "Bebas Neue", sans-serif;
-      font-size: 46px;
-      letter-spacing: 1px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-      backdrop-filter: blur(4px);
-    }
-
-    .card-content-large {
-      padding: 42px;
-      text-align: center;
-    }
-
-    .card-name-large,
-    .detail-name {
-      color: #fff;
-      font-family: "Bebas Neue", sans-serif;
-      font-size: clamp(40px, 6vw, 54px);
-      font-weight: 400;
-      line-height: 1.05;
-      letter-spacing: 2px;
-      transition: color 0.3s ease;
-    }
-
-    html.light-mode .card-name-large,
-    html.light-mode .detail-name {
-      color: var(--text);
-    }
-
-    .card-name-large {
-      margin-bottom: 8px;
-    }
-
-    .card-address-large,
-    .detail-address {
-      max-width: 620px;
-      margin: 0 auto 24px;
-      color: var(--muted);
-      font-size: 14px;
-      font-weight: 600;
-      line-height: 1.5;
-      letter-spacing: 0.2px;
-    }
-
-    .card-meta-large,
-    .detail-meta {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
-      margin-bottom: 28px;
-      padding-bottom: 24px;
-      border-bottom: 1px solid rgba(120, 168, 255, 0.2);
-    }
-
-    .meta-item,
-    .detail-meta-item {
-      min-width: 0;
-      text-align: center;
-    }
-
-    .meta-value,
-    .detail-meta-value {
-      margin-bottom: 5px;
-      color: var(--accent-light);
-      font-family: "Bebas Neue", sans-serif;
-      font-size: 32px;
-      line-height: 1;
-      letter-spacing: 1px;
-    }
-
-    .meta-label,
-    .detail-meta-label {
-      color: var(--muted);
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 1.4px;
-      text-transform: uppercase;
-    }
-
-    .slots-info {
-      margin-bottom: 28px;
-      padding: 18px 20px;
-      border: 1px solid rgba(68, 214, 155, 0.24);
-      border-radius: var(--radius);
-      background: rgba(68, 214, 155, 0.08);
-      text-align: center;
-      transition: border-color 0.3s ease, background 0.3s ease;
-    }
-
-    html.light-mode .slots-info {
-      border-color: rgba(5, 150, 105, 0.3);
-      background: rgba(5, 150, 105, 0.08);
-    }
-
-    .slots-remaining,
-    .slots-month {
-      display: block;
-      color: var(--success);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 1.4px;
-      text-transform: uppercase;
-    }
-
-    .slots-count {
-      margin: 6px 0 3px;
-      color: var(--success);
-      font-family: "Bebas Neue", sans-serif;
-      font-size: 43px;
-      line-height: 1;
-      letter-spacing: 1px;
-    }
-
-    .slots-month {
-      color: var(--muted);
-      font-size: 10px;
-    }
-
-    .card-actions,
-    .confirmation-actions {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .carousel-controls {
-      display: flex;
-      justify-content: center;
-      gap: 18px;
-      margin-top: 34px;
-    }
-
-    .icon-btn,
-    .cal-nav-btn {
-      display: grid;
-      width: 46px;
-      height: 46px;
-      place-items: center;
-      border: 1px solid rgba(120, 168, 255, 0.28);
-      border-radius: 999px;
-      background: rgba(47, 111, 209, 0.09);
-      color: var(--accent-light);
-      cursor: pointer;
-      font-size: 24px;
-      line-height: 1;
-      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
-    }
-
-    .cal-nav-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 6px;
-      font-size: 18px;
-    }
-
-    .icon-btn:hover,
-    .cal-nav-btn:hover:not(:disabled),
-    .icon-btn:focus-visible,
-    .cal-nav-btn:focus-visible {
-      border-color: var(--accent-light);
-      background: rgba(47, 111, 209, 0.16);
-      outline: none;
-      transform: translateY(-1px);
-    }
-
-    .cal-nav-btn:disabled {
-      cursor: not-allowed;
-      opacity: 0.35;
-    }
-
-    .carousel-indicator {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-      margin-top: 24px;
-    }
-
-    .indicator-dot {
-      width: 10px;
-      height: 10px;
-      border: 0;
-      border-radius: 999px;
-      background: rgba(120, 168, 255, 0.32);
-      cursor: pointer;
-      transition: width 0.18s ease, background 0.18s ease;
-    }
-
-    .indicator-dot.active {
-      width: 30px;
-      background: var(--accent-light);
-    }
-
-    .indicator-dot:focus-visible {
-      outline: 2px solid var(--accent-light);
-      outline-offset: 3px;
-    }
-
-    .properties-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 20px;
-      width: min(1000px, 100%);
-      margin: 0 auto;
-    }
-
-    .property-card {
-      display: flex;
-      min-width: 0;
-      overflow: hidden;
-      flex-direction: column;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: #1f2024;
-      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.26);
-      cursor: pointer;
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.3s ease;
-    }
-
-    html.light-mode .property-card {
-      background: #ffffff;
-      border-color: var(--border);
-      box-shadow: 0 14px 36px rgba(30, 41, 59, 0.08);
-    }
-
-    .property-card:hover,
-    .property-card:focus-within {
-      border-color: rgba(120, 168, 255, 0.54);
-      box-shadow: 0 24px 44px rgba(47, 111, 209, 0.16);
-      transform: translateY(-4px);
-    }
-
-    .card-image {
-      position: relative;
-      display: grid;
-      aspect-ratio: 16 / 9;
-      place-items: center;
-      overflow: hidden;
-      background: var(--property-gradient, linear-gradient(135deg, #14233f, #152238));
-    }
-
-    .property-type-badge {
-      position: absolute;
-      top: 9px;
-      left: 10px;
-      z-index: 3;
-      padding: 5px 15px;
-      border-radius: 999px;
-      background: rgba(17, 24, 39, 0.72);
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 600;
-      line-height: 1;
-      backdrop-filter: blur(8px);
-    }
-
-    .card-image .property-mark {
-      width: 74px;
-      height: 74px;
-      border-radius: 18px;
-      font-size: 31px;
-    }
-
-    .card-body {
-      display: flex;
-      flex: 1;
-      flex-direction: column;
-      padding: 14px 14px 16px;
-      text-align: left;
-    }
-
-    .card-name {
-      margin-bottom: 8px;
-      color: #fff;
-      font-family: "DM Sans", sans-serif;
-      font-size: 15px;
-      font-weight: 700;
-      line-height: 1.25;
-      letter-spacing: 0;
-      transition: color 0.3s ease;
-    }
-
-    html.light-mode .card-name {
-      color: var(--text);
-    }
-
-    .card-stats {
+    .form-group {
       display: grid;
       gap: 8px;
       margin-bottom: 18px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid rgba(120, 168, 255, 0.16);
     }
 
-    .card-stat {
+    .form-label {
+      color: var(--accent-light);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+    }
+
+    .input-control {
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .input-control:focus {
+      outline: none;
+      border-color: var(--accent-light);
+      box-shadow: 0 0 0 3px rgba(120, 168, 255, 0.14);
+    }
+
+    .pin-notice {
+      padding: 12px 14px;
+      border: 1px solid rgba(245, 185, 66, 0.32);
+      border-radius: 8px;
+      background: rgba(245, 185, 66, 0.08);
+      color: var(--warning);
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 46px;
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: background 0.18s ease, transform 0.18s ease, opacity 0.18s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #3b7ee6;
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #04150d;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #53e39d;
+    }
+
+    .status-msg {
+      min-height: 20px;
+      margin-top: 12px;
+      font-size: 13px;
+      text-align: center;
+      color: var(--accent-light);
+    }
+
+    .status-msg.error {
+      color: var(--danger);
+    }
+
+    .status-msg.success {
+      color: var(--success);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 28px;
+      width: min(1320px, 100%);
+      margin: 0 auto;
+      padding: 32px 28px 64px;
+    }
+
+    .hero-banner {
+      margin-bottom: 24px;
+    }
+
+    .hero-eyebrow {
+      color: var(--accent-light);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2.4px;
+      text-transform: uppercase;
+    }
+
+    .hero-banner h1 {
+      font-family: "Bebas Neue", sans-serif;
+      font-size: clamp(38px, 5vw, 54px);
+      letter-spacing: 1.8px;
+      line-height: 1;
+      margin: 6px 0 8px;
+    }
+
+    .hero-banner p {
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 660px;
+    }
+
+    /* Property Selector Cards */
+    .property-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .property-tab {
+      text-align: left;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--card);
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+    }
+
+    .property-tab:hover {
+      border-color: var(--accent-light);
+      transform: translateY(-2px);
+    }
+
+    .property-tab.active {
+      border-color: var(--accent);
+      background: linear-gradient(135deg, rgba(47, 111, 209, 0.2), var(--card));
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .prop-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .prop-name {
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 24px;
+      letter-spacing: 1px;
+      line-height: 1;
+    }
+
+    .prop-cadence {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(120, 168, 255, 0.14);
+      color: var(--accent-light);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .prop-address {
       color: var(--muted);
       font-size: 12px;
+      margin-bottom: 10px;
     }
 
-    .card-stat strong {
-      color: var(--accent-light);
-      font-weight: 800;
+    .prop-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text);
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
     }
 
-    .card-action {
-      margin-top: auto;
+    .prop-meta span {
+      color: var(--muted);
     }
 
-    .card-divider {
-      width: 100%;
-      height: 2px;
-      margin: 0 0 11px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent-light), transparent 82%);
+    /* Booking Panel */
+    .panel-card {
+      padding: 24px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--card);
+      box-shadow: var(--shadow);
     }
 
-    .card-address {
-      margin-top: auto;
+    .panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 28px;
+      letter-spacing: 1.2px;
+      line-height: 1.05;
+    }
+
+    .panel-note {
       color: var(--muted);
       font-size: 13px;
-      line-height: 1.45;
-    }
-
-    .card-facts {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
-      margin: 0 0 14px;
-      text-align: center;
-    }
-
-    .card-fact {
-      min-width: 0;
-      text-align: center;
-    }
-
-    .card-fact strong {
-      display: block;
-      color: var(--accent-light);
-      font-family: "Bebas Neue", sans-serif;
-      font-size: 22px;
-      line-height: 1;
-      letter-spacing: 0.8px;
-    }
-
-    .card-fact span {
-      display: block;
       margin-top: 4px;
-      color: var(--muted);
-      font-size: 8.5px;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-      line-height: 1.2;
-      overflow-wrap: anywhere;
-      text-transform: uppercase;
     }
 
-    .booking-detail-view {
-      display: none;
-      animation: fade-in 0.24s ease;
-    }
-
-    .booking-detail-view.active {
-      display: block;
-    }
-
-    .detail-back-btn {
-      display: inline-flex;
+    .filter-bar {
+      display: flex;
       align-items: center;
       gap: 10px;
-      min-height: 42px;
-      margin-bottom: 26px;
-      border: 0;
-      background: transparent;
-      color: var(--accent-light);
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 1.4px;
-      text-transform: uppercase;
-      transition: gap 0.18s ease, color 0.18s ease;
+      flex-wrap: wrap;
     }
 
-    .detail-back-btn:hover,
-    .detail-back-btn:focus-visible {
+    .filter-select {
+      min-height: 38px;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Shift Bar */
+    .shift-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 14px;
-      color: #fff;
-      outline: none;
+      flex-wrap: wrap;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card-2);
     }
 
-    html.light-mode .detail-back-btn:hover,
-    html.light-mode .detail-back-btn:focus-visible {
-      color: var(--accent);
+    .shift-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .detail-card {
+    .shift-controls label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-light);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-right: 4px;
+    }
+
+    .time-select {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Available Dates List */
+    .dates-list {
       display: grid;
-      justify-items: center;
-      margin-bottom: 28px;
-      padding: 36px;
-      text-align: center;
-    }
-
-    .detail-image {
-      position: relative;
-      display: grid;
-      width: 112px;
-      height: 112px;
-      place-items: center;
-      overflow: hidden;
+      gap: 8px;
+      max-height: 460px;
+      overflow-y: auto;
+      padding-right: 4px;
       margin-bottom: 20px;
-      border-radius: var(--radius);
-      background: var(--property-gradient, linear-gradient(135deg, #14233f, #152238));
     }
 
-    .detail-image .property-mark {
-      width: 78px;
-      height: 78px;
-      border-radius: 18px;
-      font-size: 32px;
+    .date-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
 
-    .detail-meta {
-      width: min(560px, 100%);
-      margin: 22px auto 0;
-      padding-bottom: 0;
-      border-bottom: 0;
+    .date-row:hover:not(.disabled) {
+      border-color: var(--accent-light);
+      background: rgba(47, 111, 209, 0.08);
     }
 
-    .calendar-section {
-      width: min(780px, 100%);
-      margin: 0 auto;
-      padding: 34px;
+    .date-row.selected {
+      border-color: var(--success);
+      background: rgba(61, 214, 140, 0.1);
     }
 
-    .calendar-header {
+    .date-row.disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .date-row-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .date-checkbox {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--success);
+      cursor: pointer;
+    }
+
+    .date-label {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .date-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(61, 214, 140, 0.14);
+      color: var(--success);
+    }
+
+    .date-badge.locked {
+      background: rgba(255, 107, 107, 0.12);
+      color: var(--danger);
+    }
+
+    .empty-state {
+      padding: 32px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+    }
+
+    .submit-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      margin-bottom: 26px;
+      flex-wrap: wrap;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
     }
 
-    .calendar-month {
-      color: var(--accent-light);
-      font-family: "Bebas Neue", sans-serif;
-      font-size: clamp(28px, 4vw, 34px);
-      line-height: 1;
-      letter-spacing: 1.8px;
-      text-align: center;
-    }
-
-    .selected-dates-section {
-      display: none;
-      margin-bottom: 24px;
-      padding: 18px;
-      border: 1px solid rgba(68, 214, 155, 0.24);
-      border-radius: var(--radius);
-      background: rgba(68, 214, 155, 0.07);
-      transition: border-color 0.3s ease, background 0.3s ease;
-    }
-
-    html.light-mode .selected-dates-section {
-      border-color: rgba(5, 150, 105, 0.3);
-      background: rgba(5, 150, 105, 0.08);
-    }
-
-    .selected-dates-section.active {
-      display: block;
-    }
-
-    .selected-dates-label {
-      margin-bottom: 12px;
-      color: var(--success);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 1.4px;
-      text-transform: uppercase;
-    }
-
-    .selected-dates-list {
-      display: grid;
-      gap: 12px;
-    }
-
-    .selected-date-item {
-      display: grid;
-      grid-template-columns: minmax(88px, 0.8fr) minmax(0, 2fr);
-      gap: 12px;
-      align-items: center;
-      padding: 12px;
-      border-radius: 6px;
-      background: rgba(0, 0, 0, 0.22);
-      transition: background 0.3s ease;
-    }
-
-    html.light-mode .selected-date-item {
-      background: rgba(0, 0, 0, 0.06);
-    }
-
-    .date-display {
-      color: var(--success);
+    .selection-summary {
       font-size: 13px;
-      font-weight: 800;
+      color: var(--muted);
     }
 
-    .time-inputs {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-      gap: 8px;
-      align-items: center;
-      min-width: 0;
-    }
-
-    .time-input {
-      min-width: 0;
-      min-height: 38px;
-      padding: 7px 10px;
-      border: 1px solid rgba(120, 168, 255, 0.28);
-      border-radius: 6px;
-      background: rgba(0, 0, 0, 0.34);
-      color: var(--text);
-      font-size: 12px;
-      transition: background 0.3s ease, border-color 0.3s ease;
-    }
-
-    html.light-mode .time-input {
-      background: rgba(0, 0, 0, 0.06);
-      border-color: rgba(47, 111, 209, 0.2);
-    }
-
-    .time-input option {
-      background: var(--card);
+    .selection-summary strong {
       color: var(--text);
     }
 
-    .time-input:focus {
-      border-color: var(--accent-light);
-      outline: none;
+    .submit-footer .btn-primary {
+      width: auto;
+      min-width: 210px;
     }
 
-    .time-separator {
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .calendar-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 9px;
-      margin-bottom: 20px;
-    }
-
-    .day-header {
-      padding: 8px 0 11px;
-      color: var(--muted);
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 1.4px;
-      text-align: center;
-      text-transform: uppercase;
-    }
-
-    .calendar-day {
-      position: relative;
-      display: grid;
-      aspect-ratio: 1;
-      min-height: 50px;
-      place-items: center;
-      border: 1px solid rgba(120, 168, 255, 0.22);
-      border-radius: var(--radius);
-      background: transparent;
-      color: var(--muted);
-      cursor: pointer;
-      font-size: clamp(17px, 3.6vw, 22px);
-      font-weight: 800;
-      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
-    }
-
-    .calendar-day:hover:not(:disabled),
-    .calendar-day:focus-visible:not(:disabled) {
-      border-color: var(--accent-light);
-      background: rgba(47, 111, 209, 0.12);
-      color: #fff;
-      outline: none;
-      transform: translateY(-2px);
-    }
-
-    html.light-mode .calendar-day:hover:not(:disabled),
-    html.light-mode .calendar-day:focus-visible:not(:disabled) {
-      color: var(--text);
-    }
-
-    .calendar-day.selected {
-      border-color: var(--accent);
-      background: var(--accent);
-      color: #fff;
-      box-shadow: 0 12px 24px rgba(47, 111, 209, 0.28);
-    }
-
-    .calendar-day.disabled,
-    .calendar-day.booked {
-      border-color: rgba(255, 99, 99, 0.22);
-      background: rgba(255, 99, 99, 0.08);
-      color: rgba(244, 247, 251, 0.42);
-      cursor: not-allowed;
-    }
-
-    html.light-mode .calendar-day.disabled,
-    html.light-mode .calendar-day.booked {
-      color: rgba(31, 41, 55, 0.5);
-    }
-
-    .calendar-day.booked::after {
-      content: "";
-      position: absolute;
-      right: 7px;
-      bottom: 7px;
-      width: 6px;
-      height: 6px;
-      border-radius: 999px;
-      background: var(--danger);
-    }
-
-    .calendar-day.empty {
-      border: 0;
-      background: transparent;
-      cursor: default;
-    }
-
-    .fully-booked-msg {
-      margin-bottom: 20px;
-      padding: 42px 20px;
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.6;
-      text-align: center;
-    }
-
-    .booking-status {
-      min-height: 22px;
-      margin-bottom: 16px;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.5;
-      text-align: center;
-    }
-
-    .booking-status.error {
-      color: var(--danger);
-    }
-
-    .calendar-confirm {
-      display: flex;
-      gap: 12px;
-      margin-top: 8px;
-    }
-
-    .calendar-confirm .btn,
-    .calendar-confirm .submit-btn {
-      flex: 1;
-    }
-
-    .confirmation-state {
-      display: none;
-      padding: 42px 28px;
-      text-align: center;
-      animation: fade-in 0.24s ease;
-    }
-
-    .confirmation-state.active {
-      display: block;
-    }
-
-    .confirmation-icon {
-      display: grid;
-      width: 64px;
-      height: 64px;
-      place-items: center;
-      margin: 0 auto 20px;
-      border-radius: 999px;
-      background: rgba(68, 214, 155, 0.14);
-      color: var(--success);
-      font-size: 35px;
-      font-weight: 800;
-    }
-
-    .confirmation-title {
-      margin-bottom: 10px;
-      color: var(--success);
-      font-family: "Bebas Neue", sans-serif;
-      font-size: 40px;
-      letter-spacing: 1.8px;
-    }
-
-    .confirmation-text {
-      margin-bottom: 28px;
-      color: var(--muted);
-      font-size: 15px;
-      line-height: 1.65;
-    }
-
-    .sidebar-panel {
+    /* Sidebar */
+    .sidebar {
       position: sticky;
-      top: 92px;
+      top: 84px;
       align-self: start;
-      max-height: calc(100vh - 116px);
+    }
+
+    .sidebar-title {
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 24px;
+      letter-spacing: 1.2px;
+      margin-bottom: 4px;
+    }
+
+    .sidebar-sub {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 14px;
+    }
+
+    .booking-list {
+      display: grid;
+      gap: 10px;
+      max-height: 70vh;
       overflow-y: auto;
     }
 
-    .booked-panel {
-      padding: 26px;
-      text-align: center;
-    }
-
-    .booked-title {
-      margin-bottom: 5px;
-      color: #fff;
-      font-family: "Bebas Neue", sans-serif;
-      font-size: 23px;
-      letter-spacing: 1.8px;
-      transition: color 0.3s ease;
-    }
-
-    html.light-mode .booked-title {
-      color: var(--text);
-    }
-
-    .booked-subtitle {
-      display: block;
-      margin-bottom: 20px;
-      color: var(--muted);
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 1.4px;
-      text-transform: uppercase;
-    }
-
-    .booking-filter {
-      display: grid;
-      gap: 7px;
-      margin-bottom: 16px;
-      text-align: left;
-    }
-
-    .booking-filter label {
-      color: var(--accent-light);
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
-    }
-
-    .booking-filter-select {
-      width: 100%;
-      min-height: 40px;
-      padding: 9px 12px;
-      border: 1px solid rgba(120, 168, 255, 0.28);
-      border-radius: 6px;
-      background: #0d1424;
-      color: #f8fbff;
-      color-scheme: dark;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .booking-filter-select option {
-      background: #111827;
-      color: #f8fbff;
-    }
-
-    html.light-mode .booking-filter-select {
-      background: #ffffff;
-      border-color: #cbd5e1;
-      color: #1f2937;
-      color-scheme: light;
-    }
-
-    html.light-mode .booking-filter-select option {
-      background: #ffffff;
-      color: #1f2937;
-    }
-
-    .booking-filter-select:focus {
-      border-color: var(--accent-light);
-      outline: none;
-      box-shadow: 0 0 0 3px rgba(120, 168, 255, 0.12);
-    }
-
-    .booked-list {
-      display: grid;
-      gap: 13px;
-    }
-
-    .booked-empty {
-      padding: 32px 12px;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.6;
-    }
-
-    .booked-item {
+    .booking-item {
       padding: 14px;
-      border: 1px solid rgba(68, 214, 155, 0.24);
-      border-radius: var(--radius);
-      background: rgba(68, 214, 155, 0.08);
-      text-align: left;
-      transition: background 0.3s ease, border-color 0.3s ease;
-    }
-
-    html.light-mode .booked-item {
-      border-color: rgba(5, 150, 105, 0.3);
-      background: rgba(5, 150, 105, 0.08);
-    }
-
-    .booked-item-completed {
-      border-color: rgba(148, 163, 184, 0.32);
-      background: rgba(148, 163, 184, 0.12);
-    }
-
-    .booked-item-completed .booked-item-name {
-      color: #cbd5e1;
-    }
-
-    .booked-item-completed .booked-item-time {
-      color: #b7cdf8;
-    }
-
-    html.light-mode .booked-item-completed {
-      border-color: #cbd5e1;
-      background: #f1f5f9;
-    }
-
-    html.light-mode .booked-item-completed .booked-item-name {
-      color: #475569;
-    }
-
-    html.light-mode .booked-item-completed .booked-item-time {
-      color: #1957ad;
-    }
-
-    .booked-item-name {
-      margin-bottom: 5px;
-      color: var(--success);
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    .booked-item-date {
-      margin-bottom: 8px;
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .booked-item-time {
-      margin-bottom: 10px;
-      color: var(--accent-light);
-      font-size: 12px;
-      font-weight: 800;
-    }
-
-    .booked-item-actions {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 7px;
-      margin-top: 10px;
-    }
-
-    .booked-action-btn {
-      min-height: 32px;
-      padding: 6px 8px;
-      border: 1px solid rgba(68, 214, 155, 0.28);
-      border-radius: 5px;
-      background: transparent;
-      color: var(--success);
-      cursor: pointer;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.7px;
-      text-transform: uppercase;
-      transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
-    }
-
-    .booked-action-btn:hover,
-    .booked-action-btn:focus-visible {
-      border-color: var(--success);
-      background: rgba(68, 214, 155, 0.12);
-      outline: none;
-    }
-
-    .booked-action-btn.delete {
-      border-color: rgba(255, 99, 99, 0.28);
-      color: var(--danger);
-    }
-
-    .booked-action-btn.delete:hover,
-    .booked-action-btn.delete:focus-visible {
-      border-color: var(--danger);
-      background: rgba(255, 99, 99, 0.1);
-    }
-
-    .details-modal {
-      position: fixed;
-      inset: 0;
-      z-index: 1200;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      background: rgba(0, 0, 0, 0.74);
-    }
-
-    .details-modal.active {
-      display: flex;
-    }
-
-    .details-modal-card {
-      width: min(560px, 100%);
-      padding: 30px;
-    }
-
-    .details-modal-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 18px;
-      margin-bottom: 22px;
-    }
-
-    .details-modal-title {
-      color: #fff;
-      font-family: "Bebas Neue", sans-serif;
-      font-size: 36px;
-      line-height: 1;
-      letter-spacing: 1.5px;
-      transition: color 0.3s ease;
-    }
-
-    html.light-mode .details-modal-title {
-      color: var(--text);
-    }
-
-    .details-modal-body {
-      display: grid;
-      gap: 18px;
-      max-height: 60vh;
-      overflow-y: auto;
-      padding-right: 12px;
-    }
-
-    .details-field-label {
-      margin-bottom: 6px;
-      color: var(--accent-light);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
-    }
-
-    .details-field-value {
-      color: var(--text);
-      display: grid;
-      gap: 14px;
-      font-size: 14px;
-      line-height: 1.7;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .details-paragraph {
-      margin: 0;
-      color: var(--text);
-      line-height: 1.7;
-    }
-
-    html.light-mode .plain-btn,
-    html.light-mode .logout-btn,
-    html.light-mode .details-close-btn,
-    html.light-mode .btn-secondary,
-    html.light-mode .refresh-btn {
-      background: #ffffff;
-      border-color: var(--border);
-      color: var(--accent-light);
-    }
-
-    html.light-mode .secondary-action:hover,
-    html.light-mode .btn-secondary:hover,
-    html.light-mode .secondary-action:focus-visible,
-    html.light-mode .btn-secondary:focus-visible,
-    html.light-mode .refresh-btn:hover,
-    html.light-mode .refresh-btn:focus-visible {
-      background: #eef4ff;
-      color: var(--accent-light);
-    }
-
-    html.light-mode .slots-info,
-    html.light-mode .selected-dates-section,
-    html.light-mode .booked-item {
-      background: #ecfdf5;
-      border-color: #a7f3d0;
-    }
-
-    html.light-mode .booked-item-completed {
-      background: #f1f5f9;
-      border-color: #cbd5e1;
-    }
-
-    html.light-mode .selected-date-item {
-      background: #f1f5f9;
-    }
-
-    html.light-mode .calendar-day {
-      background: #ffffff;
-      border-color: #cbd5e1;
-      color: #334155;
-    }
-
-    html.light-mode .calendar-day:hover:not(:disabled),
-    html.light-mode .calendar-day:focus-visible:not(:disabled) {
-      background: #eef4ff;
-      color: #111827;
-    }
-
-    html.light-mode .calendar-day.selected {
-      background: var(--accent);
-      color: #ffffff;
-    }
-
-    html.light-mode .calendar-day.disabled,
-    html.light-mode .calendar-day.booked {
-      background: #fef2f2;
-      border-color: #fecaca;
-      color: #7f1d1d;
-      opacity: 0.72;
-    }
-
-    html.light-mode .calendar-day.empty {
-      background: transparent;
-    }
-
-    html.light-mode .details-modal {
-      background: rgba(15, 23, 42, 0.48);
-    }
-
-    html.light-mode .details-modal-card,
-    html.light-mode .confirmation-modal-card {
-      background: #ffffff;
-      border-color: var(--border);
-      box-shadow: 0 28px 70px rgba(15, 23, 42, 0.22);
-    }
-
-    html.light-mode .details-field-value,
-    html.light-mode .details-paragraph,
-    html.light-mode .confirmation-modal-message,
-    html.light-mode .confirmation-text {
-      color: #172033;
-    }
-
-    .confirmation-modal {
-      position: fixed;
-      inset: 0;
-      z-index: 1300;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      background: rgba(0, 0, 0, 0.88);
-    }
-
-    .confirmation-modal.active {
-      display: flex;
-    }
-
-    .confirmation-modal-card {
-      width: min(420px, 100%);
-      padding: 36px;
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: linear-gradient(135deg, rgba(47, 111, 209, 0.12), rgba(16, 21, 33, 0.74));
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(14px);
-      transition: background 0.3s ease, border-color 0.3s ease;
+      border-radius: 8px;
+      background: var(--surface);
     }
 
-    html.light-mode .confirmation-modal-card {
-      background: linear-gradient(135deg, rgba(47, 111, 209, 0.08), rgba(255, 255, 255, 0.9));
-      border-color: rgba(47, 111, 209, 0.2);
+    .booking-item.exception {
+      border-color: rgba(245, 185, 66, 0.45);
     }
 
-    .confirmation-modal-header {
-      margin-bottom: 20px;
-      text-align: center;
-    }
-
-    .confirmation-modal-icon {
-      display: inline-block;
-      font-size: 48px;
-      margin-bottom: 16px;
-    }
-
-    .confirmation-modal-title {
-      color: #fff;
-      font-family: "Bebas Neue", sans-serif;
-      font-size: 28px;
-      letter-spacing: 1.2px;
-      margin-bottom: 10px;
-      transition: color 0.3s ease;
-    }
-
-    html.light-mode .confirmation-modal-title {
-      color: var(--text);
-    }
-
-    .confirmation-modal-message {
-      color: var(--muted);
+    .booking-prop {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
       font-size: 14px;
-      line-height: 1.6;
-      margin-bottom: 24px;
+      color: var(--accent-light);
+      margin-bottom: 4px;
     }
 
-    .confirmation-modal-actions {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
+    .exception-tag {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(245, 185, 66, 0.16);
+      color: var(--warning);
+      text-transform: uppercase;
     }
 
-    @media (max-width: 1024px) {
-      .main-layout {
+    .booking-date-text {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .booking-time-text {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .booking-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-mini {
+      flex: 1;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .btn-mini:hover {
+      border-color: var(--accent-light);
+      color: var(--accent-light);
+    }
+
+    .btn-mini.danger {
+      color: var(--danger);
+      border-color: rgba(255, 107, 107, 0.3);
+    }
+
+    .btn-mini.danger:hover {
+      background: rgba(255, 107, 107, 0.1);
+      border-color: var(--danger);
+    }
+
+    @media (max-width: 980px) {
+      .workspace {
         grid-template-columns: 1fr;
-        padding: 40px 20px;
       }
-
-      .sidebar-panel {
+      .sidebar {
         position: static;
-        max-height: none;
+      }
+      .property-grid {
+        grid-template-columns: 1fr;
       }
     }
 
-    @media (max-width: 700px) {
+    @media (max-width: 600px) {
       .app-header {
-        align-items: flex-start;
-        min-height: 0;
-        padding: 14px 16px;
-        flex-wrap: wrap;
+        padding: 12px 16px;
       }
-
-      .logo {
-        flex: 0 1 100%;
-        order: 1;
-      }
-
-      .header-controls {
-        order: 2;
-        flex: 1;
-      }
-
-      .header-vendor {
-        order: 3;
-        flex: 1;
-      }
-
-      .logo-main {
-        max-width: 46vw;
-        font-size: 14px;
-      }
-
-      .header-vendor {
-        flex-direction: column;
-        align-items: flex-end;
-        gap: 8px;
-      }
-
-      .refresh-section {
-        border: 0;
-        padding: 0;
-        font-size: 10px;
-        flex-wrap: wrap;
-        row-gap: 4px;
-      }
-
-      .current-date-time {
-        flex-basis: 100%;
-        font-size: 10px;
-      }
-
-      .refresh-time {
-        font-size: 10px;
-      }
-
-      .refresh-btn {
-        min-height: 32px;
-        padding: 4px 8px;
-        font-size: 9px;
-      }
-
-      .main-layout {
-        padding: 28px 14px;
-      }
-
-      .hero {
-        padding: 24px 0 14px;
-      }
-
-      .hero h2 {
-        font-size: clamp(56px, 17vw, 78px);
-        letter-spacing: 2px;
-      }
-
-      .hero-eyebrow {
-        letter-spacing: 3.2px;
-      }
-
-      .login-card,
-      .calendar-section,
-      .detail-card,
-      .card-content-large,
-      .booked-panel {
-        padding: 24px;
-      }
-
-      .card-meta-large,
-      .detail-meta {
-        grid-template-columns: 1fr;
-        gap: 16px;
-      }
-
-      .card-actions,
-      .confirmation-actions,
-      .registration-actions {
-        grid-template-columns: 1fr;
-      }
-
-      .selected-date-item {
-        grid-template-columns: 1fr;
-      }
-
-      .calendar-grid {
-        gap: 7px;
-      }
-
-      .calendar-confirm {
-        flex-direction: column;
-      }
-
-      .properties-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .confirmation-modal-actions {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (max-width: 460px) {
-      .time-inputs {
-        grid-template-columns: 1fr;
-      }
-
-      .time-separator {
-        text-align: center;
-      }
-
-      .calendar-day {
-        min-height: 42px;
+      .workspace {
+        padding: 20px 14px 48px;
       }
     }
   </style>
 </head>
 <body>
-  <div class="login-screen" id="loginScreen">
-    <div class="login-container">
-      <section class="login-card" aria-labelledby="loginTitle">
-        <div id="loginPanel">
-          <div class="login-header">
-            <div class="login-logo" aria-hidden="true">🚚</div>
-            <h1 class="login-title" id="loginTitle">Book Your Visits</h1>
-            <p class="login-subtitle">Food Truck Scheduling System</p>
-          </div>
 
-          <div class="login-section">
-            <div class="section-label">Step 1: Select Your Truck</div>
-            <div class="trucks-list">
-              <select class="truck-select" id="truckSelect" aria-label="Select food truck">
-                <option value="">Loading food trucks...</option>
-              </select>
-            </div>
-            <button class="plain-btn register-truck-btn" type="button" id="newVendorBtn">Register Your Foodtruck</button>
-          </div>
-
-          <div class="login-section password-section" id="passwordSection">
-            <label class="section-label" for="passwordInput">Step 2: Verify Password</label>
-            <p class="field-note" id="passwordNote">Enter your vendor password.</p>
-            <input type="password" class="password-input" id="passwordInput" autocomplete="current-password" placeholder="Enter password" />
-          </div>
-
-          <div class="login-actions">
-            <button class="primary-action" type="button" id="loginActionBtn">Select Truck</button>
-          </div>
-          <div class="status-line" id="loginStatus" role="status" aria-live="polite"></div>
-        </div>
-
-        <div class="registration-panel hidden" id="registrationPanel" aria-labelledby="registrationTitle">
-          <div class="login-header registration-header">
-            <div class="login-logo" aria-hidden="true">📝</div>
-            <h2 class="login-title" id="registrationTitle">Register Your Foodtruck</h2>
-            <p class="login-subtitle">Send your vendor details for review.</p>
-          </div>
-
-          <form class="registration-form" id="vendorRegistrationForm">
-            <div class="form-field">
-              <label for="registerTruckName">Food Truck Name</label>
-              <input class="text-input" type="text" id="registerTruckName" name="truckName" autocomplete="organization" />
-            </div>
-
-            <div class="form-field">
-              <label for="registerEmail">Email Address</label>
-              <input class="text-input" type="email" id="registerEmail" name="email" autocomplete="email" />
-            </div>
-
-            <div class="form-field">
-              <label for="registerCuisine">Cuisine Type</label>
-              <input class="text-input" type="text" id="registerCuisine" name="cuisine" placeholder="Tacos, BBQ, Mediterranean..." />
-            </div>
-
-            <div class="form-field">
-              <label for="registerMenu">Attach Menu</label>
-              <input class="file-input" type="file" id="registerMenu" name="menu" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx" />
-            </div>
-
-            <div class="registration-actions">
-              <button class="plain-btn" type="button" id="backToLoginBtn">Back</button>
-              <button class="primary-action" type="button" id="registrationSendBtn">Send</button>
-            </div>
-          </form>
-        </div>
-      </section>
-    </div>
-  </div>
-
-  <header class="app-header hidden" id="appHeader">
-    <a class="logo" href="#" aria-label="Alturas Capital Partners Food Truck Vendor Booking Portal">
-      <span class="logo-badge" aria-hidden="true">
-        <img class="logo-image" src="acp.png" alt="" />
-      </span>
-      <span class="logo-copy">
-        <span class="logo-main">ALTURAS CAPITAL PARTNERS</span>
-        <span class="logo-sub">Food Truck Vendor Booking Portal</span>
-      </span>
-    </a>
-    <div class="header-controls">
-      <div class="refresh-section">
-        <span class="current-date-time" id="currentDateTime">Today</span>
-        <span class="refresh-divider" aria-hidden="true">|</span>
-        <span class="refresh-time" id="refreshTime">Updated just now</span>
-        <button class="refresh-btn" type="button" id="refreshBtn" aria-label="Refresh data">
-          <svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36M20.49 15a9 9 0 0 1-14.85 3.36" />
-          </svg>
-          Refresh
-        </button>
+  <!-- STEP 1: PIN REGISTRATION / LOGIN SCREEN -->
+  <section class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-icon" aria-hidden="true">🚚</div>
+        <h1 class="auth-title">2027 Food Truck Portal</h1>
+        <p class="auth-subtitle">Alturas Capital Partners • Colorado Springs</p>
       </div>
-      <button class="theme-toggle" type="button" id="themeToggle" aria-label="Toggle dark/light mode" title="Toggle theme">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <defs>
-            <clipPath id="themeSpinClip">
-              <path class="theme-spin-mask" d="M0 0h25a1 1 0 0 0 10 10v14H0Z"></path>
-            </clipPath>
-          </defs>
-          <g stroke="currentColor" stroke-linecap="round">
-            <circle class="theme-spin-core" cx="12" cy="12" r="5" fill="currentColor" clip-path="url(#themeSpinClip)"></circle>
-            <path class="theme-spin-ray" d="M12 1.4v2.4" fill="none" stroke-width="2" stroke-linejoin="round" stroke-miterlimit="0"></path>
-            <path class="theme-spin-ray" d="m20.3 3.7-2.5 2.5" fill="none" stroke-width="2" stroke-linejoin="round" stroke-miterlimit="0"></path>
-            <path class="theme-spin-ray" d="M22.6 12h-2.4" fill="none" stroke-width="2" stroke-linejoin="round" stroke-miterlimit="0"></path>
-            <path class="theme-spin-ray" d="M12 22.6v-2.4" fill="none" stroke-width="2" stroke-linejoin="round" stroke-miterlimit="0"></path>
-            <path class="theme-spin-ray" d="M1.4 12h2.4" fill="none" stroke-width="2" stroke-linejoin="round" stroke-miterlimit="0"></path>
-            <path class="theme-spin-ray" d="m20.3 20.3-2.5-2.5" fill="none" stroke-width="2" stroke-linejoin="round" stroke-miterlimit="0"></path>
-            <path class="theme-spin-ray" d="m3.7 20.3 2.5-2.5" fill="none" stroke-width="2" stroke-linejoin="round" stroke-miterlimit="0"></path>
-            <path class="theme-spin-ray" d="m3.7 3.7 2.5 2.5" fill="none" stroke-width="2" stroke-linejoin="round" stroke-miterlimit="0"></path>
-          </g>
-        </svg>
-      </button>
+
+      <div class="form-group">
+        <label class="form-label" for="truckDropdown">1. Select Your Food Truck</label>
+        <select class="input-control" id="truckDropdown">
+          <option value="">Loading food trucks...</option>
+        </select>
+      </div>
+
+      <!-- Case A: Truck has NO PIN yet -->
+      <div id="noPinSection" class="hidden">
+        <div class="pin-notice" id="noPinNotice">
+          No PIN registered for this food truck yet. Click below to create one.
+        </div>
+        <button type="button" class="btn-primary btn-success" id="showAddPinBtn">Add PIN</button>
+
+        <div id="addPinForm" class="hidden" style="margin-top: 16px;">
+          <div class="form-group">
+            <label class="form-label" for="newPinInput">Create PIN (4–8 digits)</label>
+            <input type="password" inputmode="numeric" maxlength="8" class="input-control" id="newPinInput" placeholder="Enter new PIN" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="confirmPinInput">Confirm PIN</label>
+            <input type="password" inputmode="numeric" maxlength="8" class="input-control" id="confirmPinInput" placeholder="Re-enter PIN" />
+          </div>
+          <button type="button" class="btn-primary btn-success" id="savePinBtn">Save PIN &amp; Continue</button>
+        </div>
+      </div>
+
+      <!-- Case B: Truck ALREADY has a PIN -->
+      <div id="loginPinSection" class="hidden">
+        <div class="form-group">
+          <label class="form-label" for="loginPinInput">2. Enter Your PIN</label>
+          <input type="password" inputmode="numeric" maxlength="8" class="input-control" id="loginPinInput" placeholder="••••" />
+        </div>
+        <button type="button" class="btn-primary" id="loginBtn">Login</button>
+      </div>
+
+      <div class="status-msg" id="authStatus" role="status" aria-live="polite"></div>
     </div>
-    <div class="header-vendor">
-      <div class="vendor-name" id="vendorName">-</div>
-      <button class="logout-btn" type="button" id="logoutBtn">Logout</button>
+  </section>
+
+  <!-- HEADER -->
+  <header class="app-header hidden" id="appHeader">
+    <div class="brand">
+      <img class="brand-logo" src="acp.png" alt="ACP" onerror="this.style.display='none'" />
+      <div>
+        <div class="brand-title">Alturas Capital Partners</div>
+        <div class="brand-sub">2027 Food Truck Scheduling</div>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <span class="quota-pill" id="quotaBadge">4 of 4 left in 2027</span>
+      <span class="vendor-badge" id="headerTruckName">-</span>
+      <button type="button" class="btn-ghost" id="refreshBtn">Refresh</button>
+      <button type="button" class="btn-ghost" id="themeBtn">Theme</button>
+      <button type="button" class="btn-ghost" id="logoutBtn">Logout</button>
     </div>
   </header>
 
-  <main class="main-layout hidden" id="mainLayout">
-    <div class="main-content">
-      <section class="hero" aria-labelledby="pageTitle">
-        <div class="hero-eyebrow">Vendor Scheduling</div>
-        <div class="hero-rule" aria-hidden="true"></div>
-        <h2 id="pageTitle">Food Truck<span>Booking System</span></h2>
-        <p class="hero-sub">Get in front of hungry tenants across busy office locations in Colorado Springs, Colorado.</p>
+  <!-- STEP 2: MAIN BOOKING WORKSPACE -->
+  <main class="workspace hidden" id="workspace">
+    <div>
+      <div class="hero-banner">
+        <div class="hero-eyebrow">2027 Vendor Schedule</div>
+        <h1>Book Your 2027 Visits</h1>
+        <p>Select a property below to view open 2027 dates. Each food truck may book up to <strong>4 visits per year</strong> across all properties. Wednesdays and weekends are closed.</p>
+      </div>
 
-        <div class="view-toggle" aria-label="Property view">
-          <button class="toggle-btn active" type="button" data-view="carousel" aria-pressed="true">Carousel View</button>
-          <button class="toggle-btn" type="button" data-view="grid" aria-pressed="false">Grid View</button>
+      <!-- 3 Active 2027 Properties -->
+      <div class="property-grid" id="propertyGrid"></div>
+
+      <!-- Available Dates List Card -->
+      <section class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title" id="selectedPropTitle">Northcreek</h2>
+            <p class="panel-note" id="selectedPropNote">1 food truck visit allowed per week • Park at the star-marked location.</p>
+          </div>
+
+          <div class="filter-bar">
+            <label for="monthFilter" class="form-label" style="margin:0;">Month:</label>
+            <select class="filter-select" id="monthFilter">
+              <option value="all">All 2027 Months</option>
+              <option value="0">January 2027</option>
+              <option value="1">February 2027</option>
+              <option value="2">March 2027</option>
+              <option value="3">April 2027</option>
+              <option value="4">May 2027</option>
+              <option value="5">June 2027</option>
+              <option value="6">July 2027</option>
+              <option value="7">August 2027</option>
+              <option value="8">September 2027</option>
+              <option value="9">October 2027</option>
+              <option value="10">November 2027</option>
+              <option value="11">December 2027</option>
+            </select>
+          </div>
         </div>
-      </section>
 
-      <section class="view-section" id="carouselView" aria-label="Featured property">
-        <div class="carousel-wrapper">
-          <article class="property-card-large">
-            <div class="card-image-large" id="carouselVisual">
-              <img class="property-photo property-photo-current" id="carouselPhoto" alt="" />
-              <img class="property-photo property-photo-next" id="carouselPhotoNext" alt="" aria-hidden="true" />
-              <div class="property-mark" id="carouselMark">NC</div>
-              <div class="image-controls hidden" id="propertyImageControls" aria-label="Property photos">
-                <button class="image-control-btn" type="button" id="prevImageBtn" aria-label="Previous building photo">‹</button>
-                <span class="image-counter" id="propertyImageCounter">1 / 1</span>
-                <button class="image-control-btn" type="button" id="nextImageBtn" aria-label="Next building photo">›</button>
-              </div>
-              <div class="image-progress hidden" id="propertyImageProgress" aria-hidden="true"><span></span></div>
-            </div>
-            <div class="card-content-large">
-              <h3 class="card-name-large" id="carouselName">Loading</h3>
-              <p class="card-address-large" id="carouselAddress">-</p>
-              <div class="card-meta-large" aria-label="Property summary">
-                <div class="meta-item">
-                  <div class="meta-value" id="carouselEmployees">-</div>
-                  <div class="meta-label">Tenants</div>
-                </div>
-                <div class="meta-item">
-                  <div class="meta-value" id="carouselFreq">-</div>
-                  <div class="meta-label" id="carouselFreqLabel">Visit/Week</div>
-                </div>
-                <div class="meta-item">
-                  <div class="meta-value" id="carouselBooked">-</div>
-                  <div class="meta-label">Booked</div>
-                </div>
-              </div>
-
-              <div class="slots-info">
-                <span class="slots-remaining">Slots Remaining</span>
-                <div class="slots-count" id="carouselSlots">-</div>
-                <span class="slots-month" id="carouselMonth">This Month</span>
-              </div>
-
-              <div class="card-actions">
-                <button class="btn btn-primary" type="button" id="bookCurrentBtn">Book Your Visit</button>
-                <button class="btn btn-secondary" type="button" id="detailsCurrentBtn">View Details</button>
-              </div>
-            </div>
-          </article>
-
-          <div class="carousel-controls">
-            <button class="icon-btn" type="button" id="prevPropertyBtn" aria-label="Previous property">‹</button>
-            <button class="icon-btn" type="button" id="nextPropertyBtn" aria-label="Next property">›</button>
+        <!-- Single Shift Window -->
+        <div class="shift-bar">
+          <div class="shift-controls">
+            <label for="startTimeSelect">Shift Hours:</label>
+            <select class="time-select" id="startTimeSelect"></select>
+            <span>to</span>
+            <select class="time-select" id="endTimeSelect"></select>
           </div>
-
-          <div class="carousel-indicator" id="carouselIndicator" aria-label="Property selector"></div>
+          <span style="font-size: 12px; color: var(--muted);">Applies to all selected dates below</span>
         </div>
-      </section>
 
-      <section class="view-section hidden" id="gridView" aria-label="All properties">
-        <div class="properties-grid" id="propertiesGrid"></div>
-      </section>
+        <!-- Scrollable List of Available Dates -->
+        <div class="dates-list" id="availableDatesList"></div>
 
-      <section class="booking-detail-view hidden" id="bookingDetail" aria-labelledby="detailName">
-        <button class="detail-back-btn" type="button" id="backToBrowseBtn">← Back to Browse</button>
+        <div class="submit-footer">
+          <div class="selection-summary" id="selectionSummary">Select one or more open dates above.</div>
+          <button type="button" class="btn-primary btn-success" id="submitBookingBtn" disabled>Confirm Booking</button>
+        </div>
 
-        <article class="detail-card">
-          <div class="detail-image" id="detailVisual">
-            <img class="property-photo" id="detailPhoto" alt="" />
-            <div class="property-mark" id="detailMark">NC</div>
-          </div>
-          <h3 class="detail-name" id="detailName">Property Name</h3>
-          <p class="detail-address" id="detailAddress">-</p>
-          <div class="detail-meta">
-            <div class="detail-meta-item">
-              <div class="detail-meta-value" id="detailEmployees">-</div>
-              <div class="detail-meta-label">Tenants</div>
-            </div>
-            <div class="detail-meta-item">
-              <div class="detail-meta-value" id="detailFreq">-</div>
-              <div class="detail-meta-label" id="detailFreqLabel">Visit/Week</div>
-            </div>
-            <div class="detail-meta-item">
-              <div class="detail-meta-value" id="detailSlots">-</div>
-              <div class="detail-meta-label">Slots Left</div>
-            </div>
-          </div>
-        </article>
-
-        <section class="calendar-section" aria-labelledby="calendarMonth">
-          <div class="calendar-header">
-            <button class="cal-nav-btn" type="button" id="prevMonthBtn" aria-label="Previous month">‹</button>
-            <div class="calendar-month" id="calendarMonth">Month 2026</div>
-            <button class="cal-nav-btn" type="button" id="nextMonthBtn" aria-label="Next month">›</button>
-          </div>
-
-          <div class="selected-dates-section" id="selectedDatesSection">
-            <div class="selected-dates-label">Selected Dates & Times</div>
-            <div class="selected-dates-list" id="selectedDatesList"></div>
-          </div>
-
-          <div id="calendarContainer">
-            <div class="fully-booked-msg hidden" id="calendarMessage"></div>
-            <div class="calendar-grid" id="calendarGrid"></div>
-          </div>
-
-          <div class="booking-status" id="bookingStatus" role="status" aria-live="polite"></div>
-
-          <div class="confirmation-state" id="confirmationState">
-            <div class="confirmation-icon" aria-hidden="true">✓</div>
-            <div class="confirmation-title">Booking Submitted</div>
-            <p class="confirmation-text">Your booking is now listed in the bookings panel.</p>
-            <div class="confirmation-actions">
-              <button class="btn btn-secondary" type="button" id="checkBookingsBtn">Check Bookings</button>
-              <button class="btn btn-primary" type="button" id="bookAnotherBtn">Book Another</button>
-            </div>
-          </div>
-
-          <div class="calendar-confirm" id="calendarActions">
-            <button class="btn btn-secondary" type="button" id="cancelBookingBtn">Cancel</button>
-            <button class="submit-btn hidden" type="button" id="submitBtn" disabled>Submit Booking</button>
-          </div>
-        </section>
+        <div class="status-msg" id="bookingStatus" role="status" aria-live="polite"></div>
       </section>
     </div>
 
-    <aside class="sidebar-panel" aria-labelledby="bookedTitle">
-      <section class="booked-panel" id="bookedPanel">
-        <h2 class="booked-title" id="bookedTitle">Your Booked Dates</h2>
-        <span class="booked-subtitle" id="bookedSubtitle">Upcoming visits</span>
-        <div class="booking-filter">
-          <label for="bookingFilterSelect">Show</label>
-          <select class="booking-filter-select" id="bookingFilterSelect">
-            <option value="upcoming">Upcoming visits</option>
-            <option value="completed">Completed visits</option>
-            <option value="canceled">Canceled visits</option>
-          </select>
-        </div>
-        <div class="booked-list" id="bookedList">
-          <div class="booked-empty">No bookings yet. Schedule your first visit.</div>
-        </div>
-      </section>
+    <!-- SIDEBAR: TRUCK'S 2027 BOOKINGS -->
+    <aside class="sidebar">
+      <div class="panel-card">
+        <h2 class="sidebar-title">Your 2027 Bookings</h2>
+        <p class="sidebar-sub" id="sidebarQuotaText">0 of 4 annual slots used</p>
+        <div class="booking-list" id="myBookingsList"></div>
+      </div>
     </aside>
   </main>
-
-  <div class="details-modal" id="detailsModal" role="dialog" aria-modal="true" aria-labelledby="detailsModalTitle">
-    <section class="details-modal-card">
-      <div class="details-modal-header">
-        <h2 class="details-modal-title" id="detailsModalTitle">Property Details</h2>
-        <button class="details-close-btn" type="button" id="detailsCloseBtn">Close</button>
-      </div>
-      <div class="details-modal-body">
-        <div>
-          <div class="details-field-label">Description & Parking</div>
-          <div class="details-field-value" id="detailsModalDescription">-</div>
-        </div>
-        <div>
-          <div class="details-field-label">Building Address</div>
-          <div class="details-field-value" id="detailsModalAddress">-</div>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <div class="confirmation-modal" id="confirmationModal" role="dialog" aria-modal="true" aria-labelledby="confirmationTitle">
-    <section class="confirmation-modal-card">
-      <div class="confirmation-modal-header">
-        <div class="confirmation-modal-icon" id="confirmationIcon">⚠️</div>
-        <h2 class="confirmation-modal-title" id="confirmationTitle">Confirm Action</h2>
-      </div>
-      <p class="confirmation-modal-message" id="confirmationMessage">Are you sure?</p>
-      <div class="confirmation-modal-actions">
-        <button class="btn btn-secondary" type="button" id="confirmCancelBtn">No, Keep It</button>
-        <button class="btn btn-primary" type="button" id="confirmProceedBtn">Yes, Proceed</button>
-      </div>
-    </section>
-  </div>
 
   <script>
     (() => {
       "use strict";
 
-      const STORAGE_KEY = "acp-food-truck-bookings-v2";
-      const THEME_STORAGE_KEY = "acp-theme-preference";
-      const GOOGLE_SHEETS_CONFIG = {
-        spreadsheetId: "1u1g0pz_jI92Eifju4YeNTX6jkmk1MGmDJLsX6h40Bko",
-        foodTruckSheet: "Sheet6",
-        foodTruckRange: "A2:B50",
-        bookingsSheet: "Sheet3",
-        bookingsRange: "A2:E1000",
-        exceptionsSheet: "Sheet5",
-        exceptionsRange: "A1:Z1000",
-        appsScriptUrl: ""
-      };
-      const PROPERTY_IMAGE_AUTOPLAY_MS = 6500;
-      const MOUNTAIN_TIME_ZONE = "America/Denver";
+      // ==========================================
+      // SUPABASE CONFIGURATION
+      // ==========================================
+      const SUPABASE_URL = "https://xgnhzvjacultlyvioifw.supabase.co";
+      const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_CpkdMtm0owtLurU3Rr5KJw_vB1e7MtN";
+      const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-      let FOOD_TRUCKS = [
-        { id: "truck-1", name: "Taco Supreme", password: "", row: 2 },
-        { id: "truck-2", name: "Burger Express", password: "", row: 3 },
-        { id: "truck-3", name: "Pizza on Wheels", password: "", row: 4 },
-        { id: "truck-4", name: "Fusion Cart", password: "", row: 5 },
-        { id: "truck-5", name: "Sweet Treats", password: "", row: 6 }
-      ];
+      const BOOKING_YEAR = 2027;
+      const THEME_KEY = "acp-2027-theme";
 
+      // Active 2027 Properties (Space Center & Newport removed)
       const PROPERTIES = [
         {
-          id: 1,
+          id: "northcreek",
           name: "Northcreek",
-          mark: "NC",
-          aliases: ["Northcreek"],
-          employees: 500,
-          frequency: 1,
-          totalSlots: 8,
-          gradient: "linear-gradient(135deg, #1c4f8f, #12314f)",
-          images: [
-            "property-images/northcreek-1.jpg",
-            "property-images/northcreek-2.jpg",
-            "property-images/northcreek-3.jpg",
-            "property-images/northcreek-4.jpg"
-          ],
-          description: "🌟 Northcreek Northcreek is our most popular property and a favorite stop for food trucks and guests alike! With high visibility and a steady flow of tenants and visitors, this location always draws a great crowd.\n📍 Address: 5725 Mark Dabling Blvd, Colorado Springs, CO 80919 (Located just off I-25)\n🚚 Parking Instructions: Food trucks must park at the star-marked location on the map to ensure smooth traffic flow and easy access for customers.",
-          address: "5725 Mark Dabling Blvd, Colorado Springs, CO 80919"
+          cadence: "weekly",
+          cadenceLabel: "1 Visit / Week",
+          tenants: "500 Tenants",
+          address: "5725 Mark Dabling Blvd, Colorado Springs, CO 80919",
+          note: "1 food truck visit allowed per week • Park at the star-marked location near the main entrance."
         },
         {
-          id: 2,
-          name: "Space Center",
-          mark: "SC",
-          aliases: ["Space Center", "985 Space Center"],
-          employees: "50-80",
-          frequency: 1,
-          totalSlots: 8,
-          gradient: "linear-gradient(135deg, #31576e, #183242)",
-          images: [
-            "property-images/space-center-1.jpg",
-            "property-images/space-center-2.jpg",
-            "property-images/space-center-3.jpg",
-            "property-images/space-center-4.jpg"
-          ],
-          description: "Space Center is one of our signature properties, offering a central location and a strong community presence. While not as large as Northcreek, it consistently attracts steady foot traffic and provides vendors with great visibility.\n📍 Address: 985 Space Center Dr, Colorado Springs, CO 80915\n🚚 Parking Instructions: Food trucks must park at the star-marked location on the map for easy access and to maintain smooth traffic flow.",
-          address: "985 Space Center Dr, Colorado Springs, CO 80915"
-        },
-        {
-          id: 3,
-          name: "Newport",
-          mark: "NP",
-          aliases: ["Newport", "1055 Newport"],
-          employees: "50-80",
-          frequency: 1,
-          totalSlots: 12,
-          gradient: "linear-gradient(135deg, #5b4f8f, #24244d)",
-          images: [
-            "property-images/newport-1.jpg",
-            "property-images/newport-2.jpg",
-            "property-images/newport-3.jpg",
-            "property-images/newport-4.jpg"
-          ],
-          description: "🏢 Newport is a professional office building with a consistent flow of employees and visitors during the workweek. This location offers food trucks excellent exposure to a busy office community, with heavy foot traffic on Tuesdays and Wednesdays, making it an ideal stop for lunch crowds.\n📍 Address: 1055 Newport Rd, Colorado Springs, CO 80916\n🚚 Parking Instructions: Food trucks must park at the star-marked location on the map to ensure smooth traffic flow and convenient access for employees.",
-          address: "1055 Newport Rd, Colorado Springs, CO 80916"
-        },
-        {
-          id: 4,
+          id: "garden-gateway",
           name: "Garden Gateway",
-          mark: "GG",
-          aliases: ["Garden Gateway"],
-          employees: 150,
-          frequency: 1,
-          totalSlots: 4,
-          gradient: "linear-gradient(135deg, #2f745d, #173f38)",
-          images: [
-            "property-images/garden-gateway-1.jpg",
-            "property-images/garden-gateway-2.jpg",
-            "property-images/garden-gateway-3.jpg",
-            "property-images/garden-gateway-4.jpg"
-          ],
-          description: "🏢 Garden Gateway is a dynamic office complex consisting of three buildings: 1365, 1355, and 1375 Garden of the Gods Rd, Colorado Springs, CO 80907, USA. This property sees a steady flow of employees throughout the week, making it an ideal location for food trucks to reach a busy lunch crowd.\n📍 Address (all buildings): 1365 Garden of the Gods Rd, Colorado Springs, CO 80907\n🚚 Parking Instructions: Food trucks must park at the star-marked location at 1365 Garden of the Gods Rd, which serves as the designated access point for the complex.",
-          address: "1365 Garden of the Gods Rd, Colorado Springs, CO 80907"
+          cadence: "monthly",
+          cadenceLabel: "1 Visit / Month",
+          tenants: "150 Tenants",
+          address: "1365 Garden of the Gods Rd, Colorado Springs, CO 80907",
+          note: "1 food truck visit allowed per month • Park at the star-marked location at 1365 Garden of the Gods Rd."
         },
         {
-          id: 5,
+          id: "presidio",
           name: "Presidio",
-          mark: "PR",
-          aliases: ["Presidio"],
-          employees: 150,
-          frequency: 1,
-          totalSlots: 12,
-          gradient: "linear-gradient(135deg, #7b5948, #362922)",
-          images: [
-            "property-images/presidio-1.jpg",
-            "property-images/presidio-2.jpg",
-            "property-images/presidio-3.jpg",
-            "property-images/presidio-4.jpg"
-          ],
-          description: "🏢 Presidio\nPresidio is a busy office building with a steady flow of employees and visitors throughout the week, providing excellent exposure for food trucks looking to reach a professional lunch crowd.\n\n📍 Address: 1155 Kelly Johnson Blvd, Colorado Springs, CO 80920\n\n🚚 Parking Instructions: Food trucks must park at the star-marked location on the map to ensure smooth traffic flow and convenient access for employees.",
-          address: "1155 Kelly Johnson Blvd, Colorado Springs, CO 80920, USA"
+          cadence: "monthly",
+          cadenceLabel: "1 Visit / Month",
+          tenants: "150 Tenants",
+          address: "1155 Kelly Johnson Blvd, Colorado Springs, CO 80920",
+          note: "1 food truck visit allowed per month • Park at the star-marked location on the map."
         }
       ];
 
-      const TODAY = startOfDay(new Date());
-      const MIN_MONTH = startOfMonth(TODAY);
-      const MAX_MONTH = new Date(TODAY.getFullYear(), 11, 1);
-      let OCCUPIED_DATES = {};
-      let EXCEPTION_DATES = {};
-
-      const TIME_OPTIONS = Array.from({ length: 23 }, (_, index) => {
-        const totalMinutes = (8 * 60) + (index * 30);
-        const hours24 = Math.floor(totalMinutes / 60);
-        const minutes = totalMinutes % 60;
-        const meridiem = hours24 >= 12 ? "PM" : "AM";
-        const hours12 = hours24 % 12 || 12;
-        return `${hours12}:${String(minutes).padStart(2, "0")} ${meridiem}`;
+      const TIME_OPTIONS = Array.from({ length: 23 }, (_, i) => {
+        const mins = 8 * 60 + i * 30;
+        const h24 = Math.floor(mins / 60);
+        const m = mins % 60;
+        const ampm = h24 >= 12 ? "PM" : "AM";
+        const h12 = h24 % 12 || 12;
+        return `${h12}:${String(m).padStart(2, "0")} ${ampm}`;
       });
 
       const state = {
-        bookings: loadBookings(),
-        currentUser: null,
-        selectedTruckId: null,
-        currentCarouselIndex: 0,
-        propertyImageIndexes: {},
-        propertyImageTimer: null,
-        propertyImageSlideDirection: 1,
-        isPropertyImageSliding: false,
-        preloadedImages: new Set(),
-        currentMonth: new Date(MIN_MONTH),
-        activeView: "carousel",
-        bookingFilter: "upcoming",
-        currentPropertyId: null,
-        selectedDates: {},
-        sheetBookings: [],
-        editingBookingId: null,
-        editingDraft: null,
-        previousFocus: null,
-        lastRefresh: new Date(),
-        pendingConfirmation: null
+        trucks: [],
+        currentTruck: null,
+        activeProperty: PROPERTIES[0],
+        monthFilter: "all",
+        allBookings2027: [],
+        selectedDates: new Set(),
+        editingBookingId: null
       };
 
       const $ = (id) => document.getElementById(id);
 
-      window.addEventListener("load", init);
+      window.addEventListener("DOMContentLoaded", init);
 
-      function init() {
+      async function init() {
         initTheme();
-        updateHeaderClock();
-        renderLoginScreen();
-        bindStaticEvents();
-        preloadPropertyImages();
-        renderCarousel();
-        renderGrid();
-        loadGoogleSheetsData({ silent: true });
-        window.setInterval(updateHeaderClock, 60000);
+        populateTimeDropdowns();
+        bindEvents();
+        await loadTrucks();
       }
 
+      // ==========================================
+      // THEME & HELPERS
+      // ==========================================
       function initTheme() {
-        const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
-        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-        const shouldUseLightMode = savedTheme === "light" || (savedTheme === null && !prefersDark);
-
-        if (shouldUseLightMode) {
-          document.documentElement.classList.add("light-mode");
-        } else {
-          document.documentElement.classList.remove("light-mode");
-        }
-        syncThemeToggle(shouldUseLightMode);
+        const saved = localStorage.getItem(THEME_KEY);
+        if (saved === "light") document.documentElement.classList.add("light-mode");
       }
 
       function toggleTheme() {
-        const isLightMode = document.documentElement.classList.toggle("light-mode");
-        window.localStorage.setItem(THEME_STORAGE_KEY, isLightMode ? "light" : "dark");
-        syncThemeToggle(isLightMode);
+        const isLight = document.documentElement.classList.toggle("light-mode");
+        localStorage.setItem(THEME_KEY, isLight ? "light" : "dark");
       }
 
-      function syncThemeToggle(isLightMode) {
-        const button = $("themeToggle");
-        button.setAttribute("aria-pressed", String(isLightMode));
-        button.title = isLightMode ? "Switch to dark mode" : "Switch to light mode";
-      }
-
-      function updateRefreshTime() {
-        state.lastRefresh = new Date();
-        updateHeaderClock();
-        $("refreshTime").textContent = `Updated ${formatMountainTime(state.lastRefresh)}`;
-      }
-
-      function updateHeaderClock() {
-        const currentDateTime = $("currentDateTime");
-        if (currentDateTime) {
-          currentDateTime.textContent = `${formatMountainDate(new Date())} · ${formatMountainTime(new Date())}`;
-        }
-      }
-
-      async function refreshData() {
-        const refreshBtn = $("refreshBtn");
-        refreshBtn.classList.add("loading");
-        refreshBtn.disabled = true;
-
-        try {
-          await loadGoogleSheetsData({ silent: false });
-        } finally {
-          renderCarousel();
-          renderGrid();
-          renderBookedDates();
-          updateRefreshTime();
-          refreshBtn.classList.remove("loading");
-          refreshBtn.disabled = false;
-        }
-      }
-
-      async function loadGoogleSheetsData({ silent = false } = {}) {
-        try {
-          const [truckRows, bookingRows, exceptionTable] = await Promise.all([
-            fetchSheetRows(GOOGLE_SHEETS_CONFIG.foodTruckSheet, GOOGLE_SHEETS_CONFIG.foodTruckRange),
-            fetchSheetRows(GOOGLE_SHEETS_CONFIG.bookingsSheet, GOOGLE_SHEETS_CONFIG.bookingsRange),
-            fetchSheetTable(GOOGLE_SHEETS_CONFIG.exceptionsSheet, GOOGLE_SHEETS_CONFIG.exceptionsRange)
-          ]);
-
-          const sheetTrucks = buildFoodTrucksFromSheetRows(truckRows);
-          if (sheetTrucks.length) {
-            FOOD_TRUCKS = sheetTrucks;
-            if (state.currentUser) {
-              state.currentUser =
-                FOOD_TRUCKS.find((truck) => truck.id === state.currentUser.id) ||
-                FOOD_TRUCKS.find((truck) => normalizeName(truck.name) === normalizeName(state.currentUser.name)) ||
-                state.currentUser;
-              state.selectedTruckId = state.currentUser.id;
-            }
-            renderLoginScreen();
-          }
-
-          state.sheetBookings = buildSheetBookingsFromRows(bookingRows);
-          OCCUPIED_DATES = buildOccupiedDatesFromBookings(state.sheetBookings);
-          EXCEPTION_DATES = buildExceptionDatesFromSheetTable(exceptionTable);
-
-          if (!silent && $("loginScreen").classList.contains("hidden")) {
-            $("refreshTime").textContent = "Updated from Google Sheets";
-          }
-
-          renderCarousel();
-          renderGrid();
-          renderBookedDates();
-          if (state.currentPropertyId) renderCalendar();
-        } catch (error) {
-          console.warn("Google Sheets load failed", error);
-          if (!silent) {
-            const message = "Could not load the Google Sheet. Check sharing settings and try refresh again.";
-            if ($("loginScreen").classList.contains("hidden")) {
-              $("refreshTime").textContent = "Sheet refresh failed";
-            } else {
-              $("loginStatus").textContent = message;
-            }
-          }
-        }
-      }
-
-      function fetchSheetRows(sheet, range) {
-        return fetchSheetTable(sheet, range).then((table) => table.rows);
-      }
-
-      function fetchSheetTable(sheet, range) {
-        return new Promise((resolve, reject) => {
-          const callbackName = `sheetCallback_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-          const params = new URLSearchParams({
-            tqx: `responseHandler:${callbackName}`,
-            sheet,
-            range
-          });
-          const script = document.createElement("script");
-          const timeout = window.setTimeout(() => {
-            cleanup();
-            reject(new Error(`Timed out loading ${sheet}`));
-          }, 15000);
-
-          function cleanup() {
-            window.clearTimeout(timeout);
-            delete window[callbackName];
-            script.remove();
-          }
-
-          window[callbackName] = (response) => {
-            cleanup();
-            if (!response || response.status === "error") {
-              reject(new Error(response?.errors?.[0]?.detailed_message || `Could not load ${sheet}`));
-              return;
-            }
-            const cols = (response.table?.cols || []).map((col) => ({
-              label: col?.label || "",
-              id: col?.id || ""
-            }));
-            const rows = (response.table?.rows || []).map((row) => (row.c || []).map((cell) => ({
-              value: cell?.v ?? "",
-              formatted: cell?.f ?? ""
-            })));
-            resolve({ cols, rows });
-          };
-
-          script.onerror = () => {
-            cleanup();
-            reject(new Error(`Could not load ${sheet}`));
-          };
-
-          script.src = `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEETS_CONFIG.spreadsheetId}/gviz/tq?${params.toString()}`;
-          document.head.appendChild(script);
+      function populateTimeDropdowns() {
+        const startSel = $("startTimeSelect");
+        const endSel = $("endTimeSelect");
+        TIME_OPTIONS.forEach((t) => {
+          startSel.add(new Option(t, t, false, t === "11:00 AM"));
+          endSel.add(new Option(t, t, false, t === "2:00 PM"));
         });
       }
 
-      function buildFoodTrucksFromSheetRows(rows) {
-        return rows
-          .map((row, index) => {
-            const name = String(row[0]?.value || row[0]?.formatted || "").trim();
-            const password = String(row[1]?.value || row[1]?.formatted || "").trim();
-            const sheetRow = index + 2;
+      // ==========================================
+      // AUTH & PIN REGISTRATION
+      // ==========================================
+      async function loadTrucks() {
+        const dropdown = $("truckDropdown");
+        const { data, error } = await db.rpc("get_food_trucks_public");
 
-            return {
-              id: `truck-row-${sheetRow}-${slugify(name) || "vendor"}`,
-              name,
-              password,
-              row: sheetRow
-            };
-          })
-          .filter((truck) => truck.name);
-      }
-
-      function buildSheetBookingsFromRows(rows) {
-        return rows
-          .map((row, index) => {
-            const truckName = String(row[0]?.value || row[0]?.formatted || "").trim();
-            const date = normalizeSheetDate(row[2]);
-            const property = getPropertyBySheetName(row[3]?.value || row[3]?.formatted || "");
-            const time = String(row[4]?.value || row[4]?.formatted || "").trim();
-
-            if (!truckName || !date || !property) return null;
-
-            return {
-              id: `sheet-booking-${index + 2}`,
-              source: "sheet",
-              truckName,
-              propId: property.id,
-              propName: property.name,
-              date,
-              displayTime: time || "Time not listed"
-            };
-          })
-          .filter(Boolean);
-      }
-
-      function buildOccupiedDatesFromBookings(bookings) {
-        const occupied = {};
-
-        bookings.forEach((booking) => {
-          occupied[booking.propId] ||= [];
-          if (!occupied[booking.propId].includes(booking.date)) occupied[booking.propId].push(booking.date);
-        });
-
-        return occupied;
-      }
-
-      function buildExceptionDatesFromSheetTable(table) {
-        const exceptionDates = {};
-        const rows = table?.rows || [];
-        const columns = table?.cols || [];
-
-        columns.forEach((column, columnIndex) => {
-          const property = getPropertyBySheetName(column.label || column.id || "");
-          if (!property) return;
-
-          rows.forEach((row) => {
-            const dateKey = normalizeSheetDate(row[columnIndex]);
-            if (!dateKey) return;
-            exceptionDates[property.id] ||= [];
-            if (!exceptionDates[property.id].includes(dateKey)) exceptionDates[property.id].push(dateKey);
-          });
-        });
-
-        return exceptionDates;
-      }
-
-      function normalizeSheetDate(cell) {
-        const value = cell?.value ?? "";
-        const formatted = cell?.formatted ?? "";
-        const dateLiteral = String(value).match(/^Date\((\d+),(\d+),(\d+)/);
-
-        if (dateLiteral) {
-          return toDateKey(new Date(Number(dateLiteral[1]), Number(dateLiteral[2]), Number(dateLiteral[3])));
+        if (error) {
+          setAuthStatus("Could not load food trucks from Supabase: " + error.message, "error");
+          dropdown.innerHTML = '<option value="">Error loading trucks</option>';
+          return;
         }
 
-        const parsed = new Date(formatted || value);
-        return Number.isNaN(parsed.getTime()) ? "" : toDateKey(parsed);
-      }
-
-      function getPropertyBySheetName(name) {
-        const normalized = normalizeName(name);
-        if (!normalized) return null;
-
-        return PROPERTIES.find((property) => {
-          const names = [property.name, ...(property.aliases || [])].map(normalizeName);
-          return names.includes(normalized);
-        }) || null;
-      }
-
-      function normalizeName(value) {
-        return String(value || "")
-          .toLowerCase()
-          .replace(/[^a-z0-9]/g, "");
-      }
-
-      function slugify(value) {
-        return normalizeName(value).slice(0, 36);
-      }
-
-      function isBackendConfigured() {
-        return Boolean(GOOGLE_SHEETS_CONFIG.appsScriptUrl && GOOGLE_SHEETS_CONFIG.appsScriptUrl.startsWith("https://"));
-      }
-
-      function callAppsScript(params) {
-        if (!isBackendConfigured()) {
-          return Promise.resolve({ ok: false, offline: true });
-        }
-
-        return new Promise((resolve, reject) => {
-          const callbackName = `appsScriptCallback_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-          const url = new URL(GOOGLE_SHEETS_CONFIG.appsScriptUrl);
-          Object.entries({ ...params, callback: callbackName }).forEach(([key, value]) => {
-            url.searchParams.set(key, String(value ?? ""));
-          });
-
-          const script = document.createElement("script");
-          const timeout = window.setTimeout(() => {
-            cleanup();
-            reject(new Error("Google Apps Script request timed out"));
-          }, 15000);
-
-          function cleanup() {
-            window.clearTimeout(timeout);
-            delete window[callbackName];
-            script.remove();
-          }
-
-          window[callbackName] = (response) => {
-            cleanup();
-            resolve(response || { ok: false });
-          };
-
-          script.onerror = () => {
-            cleanup();
-            reject(new Error("Google Apps Script request failed"));
-          };
-
-          script.src = url.toString();
-          document.head.appendChild(script);
+        state.trucks = data || [];
+        dropdown.innerHTML = '<option value="">-- Choose your food truck --</option>';
+        state.trucks.forEach((truck) => {
+          const opt = new Option(truck.name, String(truck.id));
+          dropdown.add(opt);
         });
       }
 
-      function bindStaticEvents() {
-        $("loginActionBtn").addEventListener("click", proceedWithTruck);
-        $("truckSelect").addEventListener("change", (event) => {
-          if (event.target.value) selectTruck(event.target.value);
-        });
-        $("passwordInput").addEventListener("keydown", (event) => {
-          if (event.key === "Enter") proceedWithTruck();
-        });
-        $("newVendorBtn").addEventListener("click", showRegistrationForm);
-        $("backToLoginBtn").addEventListener("click", showLoginPanel);
-        $("vendorRegistrationForm").addEventListener("submit", (event) => event.preventDefault());
-        $("logoutBtn").addEventListener("click", logout);
-        $("bookCurrentBtn").addEventListener("click", viewBookingDetail);
-        $("detailsCurrentBtn").addEventListener("click", () => openDetails(getCurrentProperty()));
-        $("prevPropertyBtn").addEventListener("click", prevProperty);
-        $("nextPropertyBtn").addEventListener("click", nextProperty);
-        $("backToBrowseBtn").addEventListener("click", backToBrowse);
-        $("prevMonthBtn").addEventListener("click", prevMonth);
-        $("nextMonthBtn").addEventListener("click", nextMonth);
-        $("cancelBookingBtn").addEventListener("click", backToBrowse);
-        $("submitBtn").addEventListener("click", submitBooking);
-        $("checkBookingsBtn").addEventListener("click", checkYourBookings);
-        $("bookAnotherBtn").addEventListener("click", bookAnotherProperty);
-        $("detailsCloseBtn").addEventListener("click", closeDetails);
-        $("themeToggle").addEventListener("click", toggleTheme);
-        $("refreshBtn").addEventListener("click", refreshData);
-        $("prevImageBtn").addEventListener("click", () => changePropertyImage(-1));
-        $("nextImageBtn").addEventListener("click", () => changePropertyImage(1));
-        $("bookingFilterSelect").addEventListener("change", (event) => {
-          state.bookingFilter = event.target.value;
-          renderBookedDates();
-        });
-        $("confirmCancelBtn").addEventListener("click", cancelConfirmation);
-        $("confirmProceedBtn").addEventListener("click", proceedConfirmation);
+      function handleTruckSelect() {
+        const id = Number($("truckDropdown").value);
+        const truck = state.trucks.find((t) => t.id === id) || null;
+        state.currentTruck = truck;
 
-        document.querySelectorAll(".toggle-btn").forEach((button) => {
-          button.addEventListener("click", () => switchView(button.dataset.view));
-        });
+        $("noPinSection").classList.add("hidden");
+        $("addPinForm").classList.add("hidden");
+        $("loginPinSection").classList.add("hidden");
+        $("newPinInput").value = "";
+        $("confirmPinInput").value = "";
+        $("loginPinInput").value = "";
+        setAuthStatus("");
 
-        $("detailsModal").addEventListener("click", (event) => {
-          if (event.target === event.currentTarget) closeDetails();
-        });
-
-        $("confirmationModal").addEventListener("click", (event) => {
-          if (event.target === event.currentTarget) cancelConfirmation();
-        });
-
-        document.addEventListener("keydown", (event) => {
-          if (event.key === "Escape") {
-            if ($("detailsModal").classList.contains("active")) {
-              closeDetails();
-            } else if ($("confirmationModal").classList.contains("active")) {
-              cancelConfirmation();
-            }
-          }
-        });
-      }
-
-      function showConfirmation(config) {
-        state.pendingConfirmation = config;
-        $("confirmationIcon").textContent = config.icon || "⚠️";
-        $("confirmationTitle").textContent = config.title || "Confirm Action";
-        $("confirmationMessage").textContent = config.message || "Are you sure?";
-        $("confirmationModal").classList.add("active");
-        $("confirmProceedBtn").focus();
-      }
-
-      function proceedConfirmation() {
-        if (state.pendingConfirmation && state.pendingConfirmation.onConfirm) {
-          state.pendingConfirmation.onConfirm();
-        }
-        cancelConfirmation();
-      }
-
-      function cancelConfirmation() {
-        state.pendingConfirmation = null;
-        $("confirmationModal").classList.remove("active");
-      }
-
-      function renderLoginScreen() {
-        const select = $("truckSelect");
-        select.replaceChildren();
-
-        const placeholder = createEl("option", "", FOOD_TRUCKS.length ? "Choose your food truck" : "No food trucks found");
-        placeholder.value = "";
-        select.appendChild(placeholder);
-
-        FOOD_TRUCKS.forEach((truck) => {
-          const option = createEl("option", "", truck.name);
-          option.value = truck.id;
-          option.selected = truck.id === state.selectedTruckId;
-          select.appendChild(option);
-        });
-      }
-
-      function selectTruck(id) {
-        const truck = FOOD_TRUCKS.find((item) => item.id === id);
         if (!truck) return;
 
-        state.selectedTruckId = id;
-        state.currentUser = truck;
-
-        $("truckSelect").value = id;
-
-        const hasPassword = hasTruckPassword(truck);
-        $("passwordSection").classList.add("show");
-        $("passwordNote").textContent = hasPassword
-          ? `Enter password for ${truck.name}.`
-          : `${truck.name} does not have a password yet. Set one now.`;
-        $("loginActionBtn").textContent = hasPassword ? "Enter Password" : "Set a Password";
-        $("loginStatus").textContent = "";
-        $("passwordInput").value = "";
-        $("passwordInput").autocomplete = hasPassword ? "current-password" : "new-password";
-        $("passwordInput").focus();
-      }
-
-      function showRegistrationForm() {
-        $("loginPanel").classList.add("hidden");
-        $("registrationPanel").classList.remove("hidden");
-        $("loginStatus").textContent = "";
-        $("registerTruckName").focus();
-      }
-
-      function showLoginPanel() {
-        $("registrationPanel").classList.add("hidden");
-        $("loginPanel").classList.remove("hidden");
-        $("loginStatus").textContent = "";
-        if (state.currentUser) {
-          $("passwordInput").focus();
+        if (truck.has_pin) {
+          $("loginPinSection").classList.remove("hidden");
+          $("loginPinInput").focus();
         } else {
-          $("truckSelect").focus();
+          $("noPinNotice").textContent = `${truck.name} does not have a PIN yet. Click below to register one.`;
+          $("noPinSection").classList.remove("hidden");
         }
       }
 
-      async function proceedWithTruck() {
-        if (!state.currentUser) {
-          $("loginStatus").textContent = "Select a truck before continuing.";
+      async function handleSavePin() {
+        if (!state.currentTruck) return;
+        const pin = $("newPinInput").value.trim();
+        const confirmPin = $("confirmPinInput").value.trim();
+
+        if (!/^\d{4,8}$/.test(pin)) {
+          setAuthStatus("PIN must be 4 to 8 numbers.", "error");
+          return;
+        }
+        if (pin !== confirmPin) {
+          setAuthStatus("PINs do not match.", "error");
           return;
         }
 
-        const typedPassword = $("passwordInput").value.trim();
+        $("savePinBtn").disabled = true;
+        setAuthStatus("Registering PIN...");
 
-        if (!typedPassword) {
-          $("loginStatus").textContent = "Enter a password before continuing.";
+        const { data, error } = await db.rpc("register_truck_pin", {
+          p_truck_id: state.currentTruck.id,
+          p_pin: pin
+        });
+
+        $("savePinBtn").disabled = false;
+
+        if (error || !data) {
+          setAuthStatus(error?.message || "Could not register PIN (it may already be set).", "error");
           return;
         }
 
-        if (hasTruckPassword(state.currentUser)) {
-          if (typedPassword !== state.currentUser.password) {
-            $("loginStatus").textContent = "That password does not match the password in Google Sheets.";
-            $("passwordInput").select();
-            return;
-          }
-        } else {
-          $("loginActionBtn").disabled = true;
-          $("loginStatus").textContent = "Setting password...";
-
-          try {
-            const result = await callAppsScript({
-              action: "setPassword",
-              row: state.currentUser.row,
-              password: typedPassword
-            });
-
-            if (!result.offline && !result.ok) {
-              throw new Error(result.error || "Google Sheets did not accept the password update.");
-            }
-
-            state.currentUser.password = typedPassword;
-            const truck = FOOD_TRUCKS.find((item) => item.id === state.currentUser.id);
-            if (truck) truck.password = typedPassword;
-
-            if (result.offline) {
-              $("loginStatus").textContent = "Password set for this session. Add the Apps Script URL to save it to Google Sheets.";
-            }
-          } catch (error) {
-            console.warn("Password save failed", error);
-            $("loginStatus").textContent = "Could not save the password to Google Sheets. Try refresh, then try again.";
-            $("loginActionBtn").disabled = false;
-            return;
-          } finally {
-            $("loginActionBtn").disabled = false;
-          }
-        }
-
-        enterMainUI();
+        state.currentTruck.has_pin = true;
+        await enterPortal();
       }
 
-      function enterMainUI() {
-        state.bookings[state.currentUser.id] ||= [];
-        saveBookings();
+      async function handleLogin() {
+        if (!state.currentTruck) return;
+        const pin = $("loginPinInput").value.trim();
 
-        $("loginScreen").classList.add("hidden");
+        if (!pin) {
+          setAuthStatus("Please enter your PIN.", "error");
+          return;
+        }
+
+        $("loginBtn").disabled = true;
+        setAuthStatus("Verifying PIN...");
+
+        const { data: isValid, error } = await db.rpc("verify_truck_pin", {
+          p_truck_id: state.currentTruck.id,
+          p_pin: pin
+        });
+
+        $("loginBtn").disabled = false;
+
+        if (error) {
+          setAuthStatus("Verification error: " + error.message, "error");
+          return;
+        }
+
+        if (!isValid) {
+          setAuthStatus("Incorrect PIN. Please try again.", "error");
+          $("loginPinInput").select();
+          return;
+        }
+
+        await enterPortal();
+      }
+
+      async function enterPortal() {
+        $("authScreen").classList.add("hidden");
         $("appHeader").classList.remove("hidden");
-        $("mainLayout").classList.remove("hidden");
-        $("vendorName").textContent = state.currentUser.name;
-        updateRefreshTime();
+        $("workspace").classList.remove("hidden");
+        $("headerTruckName").textContent = state.currentTruck.name;
 
-        switchView(state.activeView);
-        renderBookedDates();
-        renderCarousel();
-        renderGrid();
+        await loadBookings2027();
+        renderAll();
       }
 
       function logout() {
-        showConfirmation({
-          icon: "👋",
-          title: "Logout",
-          message: "Are you sure you want to logout and return to the login screen?",
-          onConfirm: () => {
-            state.currentUser = null;
-            state.selectedTruckId = null;
-            state.currentPropertyId = null;
-            state.selectedDates = {};
-            state.editingBookingId = null;
-            state.editingDraft = null;
+        state.currentTruck = null;
+        state.selectedDates.clear();
+        state.editingBookingId = null;
 
-            $("loginScreen").classList.remove("hidden");
-            $("appHeader").classList.add("hidden");
-            $("mainLayout").classList.add("hidden");
-            showLoginPanel();
-            $("passwordSection").classList.remove("show");
-            $("passwordInput").value = "";
-            $("loginActionBtn").textContent = "Select Truck";
-            $("loginStatus").textContent = "";
-            $("truckSelect").value = "";
-
-            renderLoginScreen();
-          }
-        });
+        $("workspace").classList.add("hidden");
+        $("appHeader").classList.add("hidden");
+        $("authScreen").classList.remove("hidden");
+        $("truckDropdown").value = "";
+        handleTruckSelect();
       }
 
-      function renderCarousel(direction = 0) {
-        const property = getCurrentProperty();
-        const booked = getSheetBookedTotal(property.id);
-        const remaining = getSlotsRemaining(property.id, state.currentMonth);
+      // ==========================================
+      // SUPABASE BOOKINGS DATA
+      // ==========================================
+      async function loadBookings2027() {
+        const { data, error } = await db
+          .from("bookings")
+          .select("id, truck_id, truck_name, property_name, booking_date, start_time, end_time, status, is_exception")
+          .gte("booking_date", `${BOOKING_YEAR}-01-01`)
+          .lte("booking_date", `${BOOKING_YEAR}-12-31`)
+          .neq("status", "canceled")
+          .order("booking_date", { ascending: true });
 
-        $("carouselName").textContent = property.name;
-        $("carouselAddress").textContent = property.address;
-        $("carouselEmployees").textContent = property.employees.toLocaleString("en-US");
-        $("carouselFreq").textContent = getVisitFrequencyValue(property);
-        $("carouselFreqLabel").textContent = getVisitFrequencyLabel(property);
-        $("carouselBooked").textContent = booked;
-        $("carouselSlots").textContent = remaining;
-        $("carouselMonth").textContent = formatMonth(state.currentMonth);
-        $("carouselMark").textContent = property.mark;
-        $("carouselVisual").style.setProperty("--property-gradient", property.gradient);
-        renderCarouselPhoto(property);
-
-        renderIndicators();
-        animatePropertySwitch(direction);
-      }
-
-      function animatePropertySwitch(direction) {
-        if (!direction) return;
-
-        const card = document.querySelector(".property-card-large");
-        if (!card) return;
-
-        const className = direction < 0 ? "property-switch-backward" : "property-switch-forward";
-        card.classList.remove("property-switch-forward", "property-switch-backward");
-        void card.offsetWidth;
-        card.classList.add(className);
-        window.setTimeout(() => {
-          card.classList.remove(className);
-        }, 420);
-      }
-
-      function renderCarouselPhoto(property) {
-        const images = getPropertyImages(property);
-        const visual = $("carouselVisual");
-        const photo = $("carouselPhoto");
-        const nextPhoto = $("carouselPhotoNext");
-        const controls = $("propertyImageControls");
-        const progress = $("propertyImageProgress");
-        const counter = $("propertyImageCounter");
-        const imageIndex = getPropertyImageIndex(property);
-        const imageSrc = images[imageIndex];
-
-        visual.classList.toggle("has-photo", Boolean(images.length));
-        controls.classList.toggle("hidden", images.length <= 1);
-        progress.classList.toggle("hidden", images.length <= 1);
-        photo.alt = images.length ? `${property.name} building photo ${imageIndex + 1}` : "";
-
-        if (!images.length) {
-          stopPropertyImageAutoplay();
-          photo.removeAttribute("src");
-          nextPhoto.removeAttribute("src");
-          delete photo.dataset.src;
-          delete nextPhoto.dataset.src;
-          counter.textContent = "0 / 0";
+        if (error) {
+          setBookingStatus("Error loading 2027 bookings: " + error.message, "error");
           return;
         }
 
-        const shouldSlide =
-          photo.dataset.src &&
-          photo.dataset.src !== imageSrc &&
-          photo.dataset.propertyId === String(property.id) &&
-          visual.classList.contains("has-photo");
+        state.allBookings2027 = data || [];
+      }
 
-        if (shouldSlide) {
-          slideCarouselPhoto(property, imageSrc, imageIndex);
-        } else {
-          setPhotoSource(photo, imageSrc, visual);
-          photo.dataset.propertyId = String(property.id);
+      // ==========================================
+      // BUSINESS RULES & DATE GENERATION
+      // ==========================================
+      function getTruckAnnualQuota() {
+        return Number(state.currentTruck?.annual_quota) || 4;
+      }
+
+      function getTruckStandardBookings2027() {
+        return state.allBookings2027.filter(
+          (b) =>
+            (b.truck_id === state.currentTruck.id ||
+              b.truck_name?.toLowerCase() === state.currentTruck.name.toLowerCase()) &&
+            !b.is_exception
+        );
+      }
+
+      function getTruckAllBookings2027() {
+        return state.allBookings2027.filter(
+          (b) =>
+            b.truck_id === state.currentTruck.id ||
+            b.truck_name?.toLowerCase() === state.currentTruck.name.toLowerCase()
+        );
+      }
+
+      function getRemainingAnnualSlots() {
+        return Math.max(0, getTruckAnnualQuota() - getTruckStandardBookings2027().length);
+      }
+
+      function getIsoWeekKey(dateStr) {
+        const [y, m, d] = dateStr.split("-").map(Number);
+        const dt = new Date(Date.UTC(y, m - 1, d));
+        const dayNum = dt.getUTCDay() || 7;
+        dt.setUTCDate(dt.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
+        const weekNo = Math.ceil(((dt - yearStart) / 86400000 + 1) / 7);
+        return `${dt.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
+      }
+
+      function getMonthKey(dateStr) {
+        return dateStr.slice(0, 7); // "2027-01"
+      }
+
+      function isPropertySlotTaken(property, dateStr) {
+        const propBookings = state.allBookings2027.filter(
+          (b) => b.property_name.toLowerCase() === property.name.toLowerCase() && !b.is_exception
+        );
+
+        if (property.cadence === "weekly") {
+          const targetWeek = getIsoWeekKey(dateStr);
+          return propBookings.some((b) => getIsoWeekKey(b.booking_date) === targetWeek);
         }
 
-        counter.textContent = `${imageIndex + 1} / ${images.length}`;
-        preloadPropertyImages(property, imageIndex);
-        schedulePropertyImageAutoplay(images.length > 1);
+        // Monthly (Garden Gateway & Presidio)
+        const targetMonth = getMonthKey(dateStr);
+        return propBookings.some((b) => getMonthKey(b.booking_date) === targetMonth);
       }
 
-      function changePropertyImage(direction) {
-        if (state.isPropertyImageSliding) return;
+      function getAvailableDatesForProperty(property, monthFilter) {
+        const results = [];
+        const startMonth = monthFilter === "all" ? 0 : Number(monthFilter);
+        const endMonth = monthFilter === "all" ? 11 : Number(monthFilter);
 
-        const property = getCurrentProperty();
-        const images = getPropertyImages(property);
-        if (images.length <= 1) return;
+        for (let m = startMonth; m <= endMonth; m++) {
+          const daysInMonth = new Date(BOOKING_YEAR, m + 1, 0).getDate();
+          for (let d = 1; d <= daysInMonth; d++) {
+            const dt = new Date(BOOKING_YEAR, m, d);
+            const dow = dt.getDay();
 
-        const currentIndex = getPropertyImageIndex(property);
-        state.propertyImageSlideDirection = direction < 0 ? -1 : 1;
-        state.propertyImageIndexes[property.id] = (currentIndex + direction + images.length) % images.length;
-        renderCarouselPhoto(property);
-      }
+            // Block weekends (0 = Sun, 6 = Sat) AND Wednesdays (3 = Wed)
+            if (dow === 0 || dow === 6 || dow === 3) continue;
 
-      function renderIndicators() {
-        const indicator = $("carouselIndicator");
-        indicator.replaceChildren();
+            const dateStr = `${BOOKING_YEAR}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 
-        PROPERTIES.forEach((property, index) => {
-          const dot = createEl("button", `indicator-dot${index === state.currentCarouselIndex ? " active" : ""}`);
-          dot.type = "button";
-          dot.setAttribute("aria-label", `Show ${property.name}`);
-          dot.addEventListener("click", () => goToProperty(index));
-          indicator.appendChild(dot);
-        });
-      }
+            // Skip dates whose week (Northcreek) or month (Garden Gateway / Presidio) is already booked
+            if (isPropertySlotTaken(property, dateStr)) continue;
 
-      function nextProperty() {
-        state.currentCarouselIndex = (state.currentCarouselIndex + 1) % PROPERTIES.length;
-        renderCarousel(1);
-      }
-
-      function prevProperty() {
-        state.currentCarouselIndex = (state.currentCarouselIndex - 1 + PROPERTIES.length) % PROPERTIES.length;
-        renderCarousel(-1);
-      }
-
-      function goToProperty(index) {
-        if (index === state.currentCarouselIndex) return;
-        const direction = index > state.currentCarouselIndex ? 1 : -1;
-        state.currentCarouselIndex = index;
-        renderCarousel(direction);
-      }
-
-      function switchView(view) {
-        state.activeView = view === "grid" ? "grid" : "carousel";
-
-        document.querySelectorAll(".toggle-btn").forEach((button) => {
-          const isActive = button.dataset.view === state.activeView;
-          button.classList.toggle("active", isActive);
-          button.setAttribute("aria-pressed", String(isActive));
-        });
-
-        if ($("bookingDetail").classList.contains("active")) return;
-        showActiveBrowseView();
-      }
-
-      function showActiveBrowseView() {
-        $("carouselView").classList.toggle("hidden", state.activeView !== "carousel");
-        $("gridView").classList.toggle("hidden", state.activeView !== "grid");
-        if (state.activeView === "carousel") {
-          renderCarousel();
-        } else {
-          stopPropertyImageAutoplay();
-        }
-      }
-
-      function renderGrid() {
-        const grid = $("propertiesGrid");
-        grid.replaceChildren();
-
-        PROPERTIES.forEach((property) => {
-          const remaining = getSlotsRemaining(property.id, state.currentMonth);
-          const card = createEl("article", "property-card");
-          card.tabIndex = 0;
-          card.setAttribute("role", "button");
-          card.setAttribute("aria-label", `Book ${property.name}`);
-          card.addEventListener("click", () => goToPropertyBooking(property.id));
-          card.addEventListener("keydown", (event) => {
-            if (event.key === "Enter" || event.key === " ") {
-              event.preventDefault();
-              goToPropertyBooking(property.id);
-            }
-          });
-
-          const image = createEl("div", "card-image");
-          image.style.setProperty("--property-gradient", property.gradient);
-          const photo = createPropertyPhoto(property, 0, `${property.name} building photo`, image);
-          if (photo) {
-            image.classList.add("has-photo");
-            image.appendChild(photo);
+            results.push({
+              dateStr,
+              formatted: dt.toLocaleDateString("en-US", {
+                weekday: "long",
+                month: "long",
+                day: "numeric",
+                year: "numeric"
+              })
+            });
           }
-          image.appendChild(createEl("div", "property-type-badge", "Office"));
-          const mark = createEl("div", "property-mark", property.mark);
-          image.appendChild(mark);
+        }
+        return results;
+      }
 
-          const body = createEl("div", "card-body");
-          const name = createEl("h3", "card-name", property.name);
-          const divider = createEl("div", "card-divider");
-          const facts = createEl("div", "card-facts");
-          facts.append(
-            cardFact(property.employees.toLocaleString("en-US"), "Tenants"),
-            cardFact(String(getSheetBookedTotal(property.id)), "Booked"),
-            cardFact(getVisitFrequencyValue(property), getVisitFrequencyLabel(property)),
-            cardFact(String(remaining), "Slots Left")
-          );
-          const address = createEl("div", "card-address", property.address);
+      // ==========================================
+      // RENDERING
+      // ==========================================
+      function renderAll() {
+        renderQuotaHeader();
+        renderPropertyTabs();
+        renderAvailableDates();
+        renderSidebarBookings();
+      }
 
-          body.append(name, divider, facts, address);
-          card.append(image, body);
+      function renderQuotaHeader() {
+        const quota = getTruckAnnualQuota();
+        const used = getTruckStandardBookings2027().length;
+        const left = Math.max(0, quota - used);
+        const badge = $("quotaBadge");
+
+        badge.textContent = `${left} of ${quota} visits left in 2027`;
+        badge.classList.toggle("full", left === 0);
+        $("sidebarQuotaText").textContent = `${used} of ${quota} standard 2027 slots used`;
+      }
+
+      function renderPropertyTabs() {
+        const grid = $("propertyGrid");
+        grid.innerHTML = "";
+
+        PROPERTIES.forEach((prop) => {
+          const propBookedCount = state.allBookings2027.filter(
+            (b) => b.property_name.toLowerCase() === prop.name.toLowerCase()
+          ).length;
+
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = `property-tab${prop.id === state.activeProperty.id ? " active" : ""}`;
+          card.innerHTML = `
+            <div class="prop-top">
+              <span class="prop-name">${prop.name}</span>
+              <span class="prop-cadence">${prop.cadenceLabel}</span>
+            </div>
+            <div class="prop-address">${prop.address}</div>
+            <div class="prop-meta">
+              <span>${prop.tenants}</span>
+              <strong>${propBookedCount} booked in 2027</strong>
+            </div>
+          `;
+          card.addEventListener("click", () => {
+            state.activeProperty = prop;
+            state.selectedDates.clear();
+            setBookingStatus("");
+            renderPropertyTabs();
+            renderAvailableDates();
+          });
           grid.appendChild(card);
         });
       }
 
-      function cardFact(value, label) {
-        const item = createEl("div", "card-fact");
-        item.append(createEl("strong", "", value), createEl("span", "", label));
-        return item;
-      }
+      function renderAvailableDates() {
+        const prop = state.activeProperty;
+        $("selectedPropTitle").textContent = prop.name;
+        $("selectedPropNote").textContent = prop.note;
 
-      function statLine(strongText, suffix, isDanger = false) {
-        const line = createEl("div", "card-stat");
-        const strong = createEl("strong", "", strongText);
-        if (isDanger) strong.style.color = "var(--danger)";
-        line.append(strong, document.createTextNode(suffix));
-        return line;
-      }
+        const listEl = $("availableDatesList");
+        listEl.innerHTML = "";
 
-      function renderDetailPhoto(property) {
-        const detailVisual = $("detailVisual");
-        const detailPhoto = $("detailPhoto");
-        const images = getPropertyImages(property);
+        const remainingQuota = getRemainingAnnualSlots();
+        const openDates = getAvailableDatesForProperty(prop, state.monthFilter);
 
-        detailVisual.classList.toggle("has-photo", Boolean(images.length));
-        detailPhoto.alt = images.length ? `${property.name} building photo` : "";
-
-        if (!images.length) {
-          detailPhoto.removeAttribute("src");
+        if (remainingQuota === 0) {
+          listEl.innerHTML = `<div class="empty-state">You have reached your annual limit of ${getTruckAnnualQuota()} visits for 2027. Contact Alturas Capital Partners if you need an exception.</div>`;
+          updateSelectionFooter();
           return;
         }
 
-        setPhotoSource(detailPhoto, images[0], detailVisual);
-      }
-
-      function createPropertyPhoto(property, index, altText, visual = null) {
-        const images = getPropertyImages(property);
-        if (!images.length) return null;
-
-        const photo = createEl("img", "property-photo");
-        photo.alt = altText;
-        setPhotoSource(photo, images[Math.min(index, images.length - 1)], visual);
-        return photo;
-      }
-
-      function setPhotoSource(photo, src, visual = null, animate = false) {
-        if (photo.dataset.src === src && photo.getAttribute("src")) {
-          if (visual) visual.classList.add("has-photo");
+        if (!openDates.length) {
+          listEl.innerHTML = `<div class="empty-state">No open dates available for ${prop.name} in the selected filter.</div>`;
+          updateSelectionFooter();
           return;
         }
 
-        photo.onload = () => {
-          if (visual) visual.classList.add("has-photo");
-        };
-        photo.onerror = () => {
-          photo.removeAttribute("src");
-          delete photo.dataset.src;
-          if (visual) visual.classList.remove("has-photo");
-        };
-        photo.decoding = "async";
-        photo.loading = "eager";
-        photo.dataset.src = src;
-        photo.src = src;
-      }
-
-      function slideCarouselPhoto(property, src, imageIndex) {
-        const visual = $("carouselVisual");
-        const currentPhoto = $("carouselPhoto");
-        const nextPhoto = $("carouselPhotoNext");
-        const directionClass = state.propertyImageSlideDirection < 0 ? "photo-slide-backward" : "photo-slide-forward";
-
-        state.isPropertyImageSliding = true;
-        nextPhoto.alt = `${property.name} building photo ${imageIndex + 1}`;
-        nextPhoto.decoding = "async";
-        nextPhoto.loading = "eager";
-
-        nextPhoto.onload = () => {
-          visual.classList.remove("photo-slide-forward", "photo-slide-backward");
-          visual.classList.add("has-photo", directionClass);
-
-          window.setTimeout(() => {
-            currentPhoto.src = src;
-            currentPhoto.dataset.src = src;
-            currentPhoto.dataset.propertyId = String(property.id);
-            currentPhoto.alt = nextPhoto.alt;
-            currentPhoto.onload = null;
-            currentPhoto.onerror = null;
-            nextPhoto.removeAttribute("src");
-            nextPhoto.removeAttribute("data-src");
-            nextPhoto.alt = "";
-            nextPhoto.onload = null;
-            nextPhoto.onerror = null;
-            visual.classList.remove(directionClass);
-            state.isPropertyImageSliding = false;
-          }, 480);
-        };
-
-        nextPhoto.onerror = () => {
-          nextPhoto.removeAttribute("src");
-          nextPhoto.removeAttribute("data-src");
-          state.isPropertyImageSliding = false;
-        };
-
-        nextPhoto.dataset.src = src;
-        nextPhoto.src = src;
-      }
-
-      function schedulePropertyImageAutoplay(shouldRun) {
-        stopPropertyImageAutoplay();
-
-        const progress = $("propertyImageProgress");
-        if (!progress || !shouldRun || state.activeView !== "carousel" || $("carouselView").classList.contains("hidden")) return;
-
-        progress.style.setProperty("--gallery-duration", `${PROPERTY_IMAGE_AUTOPLAY_MS}ms`);
-        restartImageProgress(progress);
-        state.propertyImageTimer = window.setTimeout(() => changePropertyImage(1), PROPERTY_IMAGE_AUTOPLAY_MS);
-      }
-
-      function stopPropertyImageAutoplay() {
-        if (state.propertyImageTimer) {
-          window.clearTimeout(state.propertyImageTimer);
-          state.propertyImageTimer = null;
-        }
-
-        const progress = $("propertyImageProgress");
-        if (progress) progress.classList.remove("is-running");
-      }
-
-      function restartImageProgress(progress) {
-        progress.classList.remove("is-running");
-        void progress.offsetWidth;
-        progress.classList.add("is-running");
-      }
-
-      function preloadPropertyImages(property = null, currentIndex = 0) {
-        const properties = property ? [property] : PROPERTIES;
-
-        properties.forEach((item) => {
-          const images = getPropertyImages(item);
-          const orderedImages = images.length
-            ? [images[currentIndex % images.length], ...images.filter((_, index) => index !== currentIndex % images.length)]
-            : [];
-
-          orderedImages.forEach((src) => {
-            if (!src || state.preloadedImages.has(src)) return;
-            state.preloadedImages.add(src);
-            const img = new Image();
-            img.decoding = "async";
-            img.src = src;
-          });
-        });
-      }
-
-      function getPropertyImages(property) {
-        return Array.isArray(property?.images) ? property.images.filter(Boolean) : [];
-      }
-
-      function getPropertyImageIndex(property) {
-        const images = getPropertyImages(property);
-        if (!images.length) return 0;
-
-        const savedIndex = state.propertyImageIndexes[property.id] || 0;
-        return Math.min(savedIndex, images.length - 1);
-      }
-
-      function viewBookingDetail() {
-        const property = getCurrentProperty();
-        stopPropertyImageAutoplay();
-        state.currentPropertyId = property.id;
-        state.selectedDates = {};
-        state.editingBookingId = null;
-        state.editingDraft = null;
-
-        $("detailName").textContent = property.name;
-        $("detailAddress").textContent = property.address;
-        $("detailEmployees").textContent = property.employees.toLocaleString("en-US");
-        $("detailFreq").textContent = getVisitFrequencyValue(property);
-        $("detailFreqLabel").textContent = getVisitFrequencyLabel(property);
-        $("detailSlots").textContent = getSlotsRemaining(property.id, state.currentMonth);
-        $("detailMark").textContent = property.mark;
-        $("detailVisual").style.setProperty("--property-gradient", property.gradient);
-        renderDetailPhoto(property);
-
-        $("carouselView").classList.add("hidden");
-        $("gridView").classList.add("hidden");
-        $("bookingDetail").classList.remove("hidden");
-        $("bookingDetail").classList.add("active");
-        $("confirmationState").classList.remove("active");
-        $("calendarContainer").classList.remove("hidden");
-        $("calendarActions").classList.remove("hidden");
-        $("bookingStatus").textContent = "";
-        $("bookingStatus").classList.remove("error");
-
-        renderCalendar();
-        $("bookingDetail").scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-
-      function backToBrowse() {
-        state.currentPropertyId = null;
-        state.selectedDates = {};
-        $("bookingDetail").classList.add("hidden");
-        $("bookingDetail").classList.remove("active");
-        $("confirmationState").classList.remove("active");
-        $("calendarContainer").classList.remove("hidden");
-        $("calendarActions").classList.remove("hidden");
-        showActiveBrowseView();
-        renderCarousel();
-        renderGrid();
-      }
-
-      function renderCalendar() {
-        const property = getPropertyById(state.currentPropertyId);
-        if (!property) return;
-
-        const monthLabel = formatMonth(state.currentMonth);
-        const remaining = getSlotsRemaining(property.id, state.currentMonth);
-        const grid = $("calendarGrid");
-        const message = $("calendarMessage");
-
-        $("calendarMonth").textContent = monthLabel;
-        $("prevMonthBtn").disabled = compareMonths(state.currentMonth, MIN_MONTH) <= 0;
-        $("nextMonthBtn").disabled = compareMonths(state.currentMonth, MAX_MONTH) >= 0;
-        $("detailSlots").textContent = remaining;
-
-        grid.replaceChildren();
-        message.classList.add("hidden");
-        grid.classList.remove("hidden");
-
-        if (remaining === 0) {
-          message.textContent = `${property.name} is fully booked for ${monthLabel}.`;
-          message.classList.remove("hidden");
-        }
-
-        ["Mon", "Tue", "Wed", "Thu", "Fri"].forEach((day) => {
-          grid.appendChild(createEl("div", "day-header", day));
+        // Check which weeks/months are already claimed by currently checked boxes in this session
+        const selectedWeeks = new Set();
+        const selectedMonths = new Set();
+        state.selectedDates.forEach((d) => {
+          selectedWeeks.add(getIsoWeekKey(d));
+          selectedMonths.add(getMonthKey(d));
         });
 
-        const year = state.currentMonth.getFullYear();
-        const month = state.currentMonth.getMonth();
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
-        let placedFirstWeekday = false;
+        openDates.forEach((item) => {
+          const isChecked = state.selectedDates.has(item.dateStr);
+          let lockReason = "";
 
-        for (let day = 1; day <= daysInMonth; day += 1) {
-          const date = new Date(year, month, day);
-          const dayOfWeek = date.getDay();
-
-          if (dayOfWeek === 0 || dayOfWeek === 6) continue;
-
-          if (!placedFirstWeekday) {
-            for (let col = 0; col < dayOfWeek - 1; col += 1) {
-              grid.appendChild(createEl("div", "calendar-day empty"));
+          if (!isChecked) {
+            if (state.selectedDates.size >= remainingQuota) {
+              lockReason = "Annual limit reached";
+            } else if (prop.cadence === "weekly" && selectedWeeks.has(getIsoWeekKey(item.dateStr))) {
+              lockReason = "1/week limit";
+            } else if (prop.cadence === "monthly" && selectedMonths.has(getMonthKey(item.dateStr))) {
+              lockReason = "1/month limit";
             }
-            placedFirstWeekday = true;
           }
 
-          const dateKey = toDateKey(date);
-          const selected = Boolean(state.selectedDates[dateKey]);
-          const isPast = date < TODAY;
-          const isBooked = isDateUnavailable(property.id, dateKey);
-          const button = createEl("button", "calendar-day", String(day));
-          button.type = "button";
-          button.setAttribute("aria-label", `${formatFullDate(dateKey)}${isBooked ? ", already booked" : ""}`);
+          const row = document.createElement("label");
+          row.className = `date-row${isChecked ? " selected" : ""}${lockReason ? " disabled" : ""}`;
+          row.innerHTML = `
+            <span class="date-row-left">
+              <input type="checkbox" class="date-checkbox" ${isChecked ? "checked" : ""} ${lockReason ? "disabled" : ""} />
+              <span class="date-label">${item.formatted}</span>
+            </span>
+            <span class="date-badge${lockReason ? " locked" : ""}">${lockReason || "Available"}</span>
+          `;
 
-          if (selected) button.classList.add("selected");
-          if (isPast) {
-            button.classList.add("disabled");
-            button.disabled = true;
-            button.title = "Past dates are unavailable";
-          } else if (isBooked) {
-            button.classList.add("booked");
-            button.disabled = true;
-            button.title = "Already booked";
-          } else {
-            button.addEventListener("click", () => toggleCalendarDay(dateKey));
-          }
-
-          grid.appendChild(button);
-        }
-
-        updateSelectedDatesDisplay();
-      }
-
-      function toggleCalendarDay(dateKey) {
-        if (state.selectedDates[dateKey]) {
-          delete state.selectedDates[dateKey];
-          renderCalendar();
-          return;
-        }
-
-        const property = getPropertyById(state.currentPropertyId);
-        const isException = property && isExceptionDate(property.id, dateKey);
-
-        if (!isException && property && isNorthcreek(property)) {
-          const alreadySelectedThisWeek = Object.keys(state.selectedDates).some((selectedDate) => weekKey(selectedDate) === weekKey(dateKey));
-          if (alreadySelectedThisWeek) {
-            showBookingStatus("Northcreek can only be booked once per week.", true);
-            return;
-          }
-        } else if (!isException && Object.keys(state.selectedDates).length > 0) {
-          showBookingStatus("This property can only be booked once per month.", true);
-          return;
-        }
-
-        const remaining = getSlotsRemaining(state.currentPropertyId, state.currentMonth);
-        if (!isException && Object.keys(state.selectedDates).length >= remaining) {
-          showBookingStatus(`Only ${remaining} slot${remaining === 1 ? "" : "s"} remain for this property this month.`, true);
-          return;
-        }
-
-        state.selectedDates[dateKey] = {
-          startTime: "11:00 AM",
-          endTime: "2:00 PM"
-        };
-        renderCalendar();
-      }
-
-      function updateSelectedDatesDisplay() {
-        const section = $("selectedDatesSection");
-        const list = $("selectedDatesList");
-        const submitButton = $("submitBtn");
-        const dates = Object.keys(state.selectedDates).sort();
-
-        list.replaceChildren();
-
-        if (!dates.length) {
-          section.classList.remove("active");
-          submitButton.classList.add("hidden");
-          submitButton.disabled = true;
-          showBookingStatus("", false);
-          return;
-        }
-
-        section.classList.add("active");
-        submitButton.classList.remove("hidden");
-
-        dates.forEach((dateKey) => {
-          const item = createEl("div", "selected-date-item");
-          const dateLabel = createEl("div", "date-display", formatShortDate(dateKey));
-          const inputs = createEl("div", "time-inputs");
-          const startSelect = createTimeSelect(state.selectedDates[dateKey].startTime, (value) => updateTime(dateKey, "startTime", value));
-          const endSelect = createTimeSelect(state.selectedDates[dateKey].endTime, (value) => updateTime(dateKey, "endTime", value));
-
-          inputs.append(startSelect, createEl("div", "time-separator", "to"), endSelect);
-          item.append(dateLabel, inputs);
-          list.appendChild(item);
-        });
-
-        const validation = validateSelectedDates();
-        submitButton.disabled = !validation.valid;
-        showBookingStatus(validation.message, !validation.valid);
-      }
-
-      function createTimeSelect(selectedValue, onChange) {
-        const select = createEl("select", "time-input");
-        TIME_OPTIONS.forEach((time) => {
-          const option = createEl("option", "", time);
-          option.value = time;
-          option.selected = time === selectedValue;
-          select.appendChild(option);
-        });
-        select.addEventListener("change", () => onChange(select.value));
-        return select;
-      }
-
-      function updateTime(dateKey, field, value) {
-        if (!state.selectedDates[dateKey]) return;
-        state.selectedDates[dateKey][field] = value;
-        updateSelectedDatesDisplay();
-      }
-
-      function validateSelectedDates() {
-        const dates = Object.keys(state.selectedDates);
-        if (!dates.length) return { valid: false, message: "" };
-
-        for (const dateKey of dates) {
-          const times = state.selectedDates[dateKey];
-          if (TIME_OPTIONS.indexOf(times.startTime) >= TIME_OPTIONS.indexOf(times.endTime)) {
-            return {
-              valid: false,
-              message: `End time must be later than start time on ${formatShortDate(dateKey)}.`
-            };
-          }
-        }
-
-        return {
-          valid: true,
-          message: `${dates.length} date${dates.length === 1 ? "" : "s"} selected.`
-        };
-      }
-
-      async function submitBooking() {
-        const property = getPropertyById(state.currentPropertyId);
-        if (!property || !state.currentUser) return;
-
-        const validation = validateSelectedDates();
-        if (!validation.valid) {
-          showBookingStatus(validation.message || "Select at least one valid date.", true);
-          return;
-        }
-
-        const selected = Object.entries(state.selectedDates).sort(([left], [right]) => left.localeCompare(right));
-        const remaining = getSlotsRemaining(property.id, state.currentMonth);
-        const nonExceptionSelected = selected.filter(([dateKey]) => !isExceptionDate(property.id, dateKey));
-
-        if (nonExceptionSelected.length > remaining) {
-          showBookingStatus(`Only ${remaining} slot${remaining === 1 ? "" : "s"} remain for ${formatMonth(state.currentMonth)}.`, true);
-          return;
-        }
-
-        const conflict = selected.find(([dateKey]) => isDateUnavailable(property.id, dateKey));
-        if (conflict) {
-          showBookingStatus(`${formatShortDate(conflict[0])} was just booked. Choose another date.`, true);
-          renderCalendar();
-          return;
-        }
-
-        state.bookings[state.currentUser.id] ||= [];
-
-        selected.forEach(([dateKey, times]) => {
-          state.bookings[state.currentUser.id].push({
-            id: createBookingId(),
-            propId: property.id,
-            propName: property.name,
-            date: dateKey,
-            startTime: times.startTime,
-            endTime: times.endTime,
-            createdAt: new Date().toISOString()
+          const checkbox = row.querySelector("input");
+          checkbox.addEventListener("change", () => {
+            if (checkbox.checked) {
+              state.selectedDates.add(item.dateStr);
+            } else {
+              state.selectedDates.delete(item.dateStr);
+            }
+            renderAvailableDates();
           });
+
+          listEl.appendChild(row);
         });
 
-        state.selectedDates = {};
-        saveBookings();
-
-        await persistSubmittedBookings(selected, property);
-
-        renderBookedDates();
-        renderCarousel();
-        renderGrid();
-
-        $("selectedDatesSection").classList.remove("active");
-        $("calendarContainer").classList.add("hidden");
-        $("calendarActions").classList.add("hidden");
-        $("bookingStatus").textContent = "";
-        $("confirmationState").classList.add("active");
+        updateSelectionFooter();
       }
 
-      async function persistSubmittedBookings(selected, property) {
-        if (!isBackendConfigured()) return;
+      function updateSelectionFooter() {
+        const count = state.selectedDates.size;
+        const summary = $("selectionSummary");
+        const submitBtn = $("submitBookingBtn");
 
-        try {
-          const results = await Promise.all(selected.map(([dateKey, times]) => callAppsScript({
-            action: "addBooking",
-            truckName: state.currentUser.name,
-            property: property.name,
-            date: dateKey,
-            startTime: times.startTime,
-            endTime: times.endTime
-          })));
-          const failed = results.find((result) => !result.offline && !result.ok);
-          if (failed) throw new Error(failed.error || "Google Sheets did not accept the booking update.");
-          await loadGoogleSheetsData({ silent: true });
-        } catch (error) {
-          console.warn("Booking save failed", error);
-          showBookingStatus("Booking was saved locally, but Google Sheets did not update.", true);
+        if (count === 0) {
+          summary.textContent = "Select one or more open dates above.";
+          submitBtn.disabled = true;
+        } else {
+          summary.innerHTML = `<strong>${count}</strong> date${count === 1 ? "" : "s"} selected at <strong>${state.activeProperty.name}</strong> (${$("startTimeSelect").value} – ${$("endTimeSelect").value})`;
+          submitBtn.disabled = false;
         }
       }
 
-      function checkYourBookings() {
-        backToBrowse();
-        $("bookedPanel").scrollIntoView({ behavior: "smooth", block: "start" });
-      }
+      // ==========================================
+      // SUBMIT, EDIT & CANCEL BOOKINGS
+      // ==========================================
+      async function handleSubmitBookings() {
+        if (!state.currentTruck || state.selectedDates.size === 0) return;
 
-      function bookAnotherProperty() {
-        backToBrowse();
-        switchView("carousel");
-      }
+        const startTime = $("startTimeSelect").value;
+        const endTime = $("endTimeSelect").value;
 
-      function prevMonth() {
-        if (compareMonths(state.currentMonth, MIN_MONTH) <= 0) return;
-        state.currentMonth = new Date(state.currentMonth.getFullYear(), state.currentMonth.getMonth() - 1, 1);
-        state.selectedDates = {};
-        renderCalendar();
-        renderCarousel();
-        renderGrid();
-      }
-
-      function nextMonth() {
-        if (compareMonths(state.currentMonth, MAX_MONTH) >= 0) return;
-        state.currentMonth = new Date(state.currentMonth.getFullYear(), state.currentMonth.getMonth() + 1, 1);
-        state.selectedDates = {};
-        renderCalendar();
-        renderCarousel();
-        renderGrid();
-      }
-
-      function renderBookedDates() {
-        const list = $("bookedList");
-        const filterSelect = $("bookingFilterSelect");
-        list.replaceChildren();
-        if (filterSelect) filterSelect.value = state.bookingFilter;
-        $("bookedSubtitle").textContent = getBookingFilterLabel(state.bookingFilter);
-
-        if (!state.currentUser) {
-          list.appendChild(createEl("div", "booked-empty", "Log in to view bookings."));
+        if (TIME_OPTIONS.indexOf(startTime) >= TIME_OPTIONS.indexOf(endTime)) {
+          setBookingStatus("End time must be later than start time.", "error");
           return;
         }
 
-        const bookings = getFilteredBookingsForCurrentTruck();
-
-        if (!bookings.length) {
-          list.appendChild(createEl("div", "booked-empty", getBookingEmptyMessage()));
+        const datesToBook = Array.from(state.selectedDates).sort();
+        if (datesToBook.length > getRemainingAnnualSlots()) {
+          setBookingStatus("Selected dates exceed your remaining 2027 annual quota.", "error");
           return;
         }
 
-        bookings.forEach((booking) => {
-          const isEditing = booking.id === state.editingBookingId;
-          const times = isEditing && state.editingDraft ? state.editingDraft : booking;
-          const status = getBookingDisplayStatus(booking);
-          const item = createEl("article", `booked-item booked-item-${status}`);
-          item.appendChild(createEl("div", "booked-item-name", booking.propName));
-          item.appendChild(createEl("div", "booked-item-date", formatFullDate(booking.date)));
+        $("submitBookingBtn").disabled = true;
+        setBookingStatus("Saving booking to Supabase...");
+
+        const rows = datesToBook.map((dateStr) => ({
+          truck_id: state.currentTruck.id,
+          truck_name: state.currentTruck.name,
+          property_name: state.activeProperty.name,
+          booking_date: dateStr,
+          start_time: startTime,
+          end_time: endTime,
+          status: "upcoming",
+          is_exception: false
+        }));
+
+        const { error } = await db.from("bookings").insert(rows);
+
+        if (error) {
+          $("submitBookingBtn").disabled = false;
+          setBookingStatus("Could not save booking (date may have just been taken): " + error.message, "error");
+          await loadBookings2027();
+          renderAll();
+          return;
+        }
+
+        state.selectedDates.clear();
+        await loadBookings2027();
+        renderAll();
+        setBookingStatus(`Booked ${rows.length} visit${rows.length === 1 ? "" : "s"} at ${state.activeProperty.name}!`, "success");
+      }
+
+      function renderSidebarBookings() {
+        const list = $("myBookingsList");
+        const mine = getTruckAllBookings2027();
+
+        if (!mine.length) {
+          list.innerHTML = `<div class="empty-state">No 2027 visits scheduled yet.</div>`;
+          return;
+        }
+
+        list.innerHTML = "";
+        mine.forEach((b) => {
+          const [y, m, d] = b.booking_date.split("-").map(Number);
+          const formattedDate = new Date(y, m - 1, d).toLocaleDateString("en-US", {
+            weekday: "long",
+            month: "long",
+            day: "numeric",
+            year: "numeric"
+          });
+
+          const isEditing = state.editingBookingId === b.id;
+          const card = document.createElement("div");
+          card.className = `booking-item${b.is_exception ? " exception" : ""}`;
 
           if (isEditing) {
-            const inputs = createEl("div", "time-inputs");
-            const start = createTimeSelect(times.startTime, (value) => updateBookedTime("startTime", value));
-            const end = createTimeSelect(times.endTime, (value) => updateBookedTime("endTime", value));
-            inputs.append(start, createEl("div", "time-separator", "to"), end);
-            item.appendChild(inputs);
+            card.innerHTML = `
+              <div class="booking-prop"><span>${b.property_name}</span></div>
+              <div class="booking-date-text">${formattedDate}</div>
+              <div style="display:flex; gap:6px; margin:8px 0;">
+                <select class="time-select" id="editStart-${b.id}" style="flex:1;">
+                  ${TIME_OPTIONS.map((t) => `<option value="${t}" ${t === b.start_time ? "selected" : ""}>${t}</option>`).join("")}
+                </select>
+                <select class="time-select" id="editEnd-${b.id}" style="flex:1;">
+                  ${TIME_OPTIONS.map((t) => `<option value="${t}" ${t === b.end_time ? "selected" : ""}>${t}</option>`).join("")}
+                </select>
+              </div>
+              <div class="booking-actions">
+                <button type="button" class="btn-mini" data-action="save">Save</button>
+                <button type="button" class="btn-mini danger" data-action="close">Close</button>
+              </div>
+            `;
+
+            card.querySelector('[data-action="save"]').addEventListener("click", async () => {
+              const newStart = $(`editStart-${b.id}`).value;
+              const newEnd = $(`editEnd-${b.id}`).value;
+              if (TIME_OPTIONS.indexOf(newStart) >= TIME_OPTIONS.indexOf(newEnd)) {
+                alert("End time must be later than start time.");
+                return;
+              }
+              await db.from("bookings").update({ start_time: newStart, end_time: newEnd }).eq("id", b.id);
+              state.editingBookingId = null;
+              await loadBookings2027();
+              renderSidebarBookings();
+            });
+
+            card.querySelector('[data-action="close"]').addEventListener("click", () => {
+              state.editingBookingId = null;
+              renderSidebarBookings();
+            });
           } else {
-            item.appendChild(createEl("div", "booked-item-time", booking.displayTime || `${times.startTime} to ${times.endTime}`));
+            card.innerHTML = `
+              <div class="booking-prop">
+                <span>${b.property_name}</span>
+                ${b.is_exception ? '<span class="exception-tag">Exception</span>' : ""}
+              </div>
+              <div class="booking-date-text">${formattedDate}</div>
+              <div class="booking-time-text">${b.start_time} – ${b.end_time}</div>
+              <div class="booking-actions">
+                <button type="button" class="btn-mini" data-action="edit">Edit Hours</button>
+                <button type="button" class="btn-mini danger" data-action="cancel">Cancel</button>
+              </div>
+            `;
+
+            card.querySelector('[data-action="edit"]').addEventListener("click", () => {
+              state.editingBookingId = b.id;
+              renderSidebarBookings();
+            });
+
+            card.querySelector('[data-action="cancel"]').addEventListener("click", async () => {
+              if (!confirm(`Cancel ${b.property_name} on ${formattedDate}?`)) return;
+              await db.from("bookings").update({ status: "canceled" }).eq("id", b.id);
+              await loadBookings2027();
+              renderAll();
+            });
           }
 
-          if (booking.source !== "sheet" && isUpcomingBooking(booking)) {
-            const actions = createEl("div", "booked-item-actions");
-            if (isEditing) {
-              const save = createBookedAction("Save", () => saveBookingTime(booking.id));
-              const close = createBookedAction("Close", cancelEditBooking, true);
-              actions.append(save, close);
-            } else {
-              const edit = createBookedAction("Edit", () => editBooking(booking.id));
-              const cancel = createBookedAction("Cancel", () => cancelBookingItem(booking.id), true);
-              actions.append(edit, cancel);
-            }
-            item.appendChild(actions);
-          }
-
-          list.appendChild(item);
+          list.appendChild(card);
         });
       }
 
-      function getFilteredBookingsForCurrentTruck() {
-        return getBookingsForCurrentTruck()
-          .filter((booking) => getBookingDisplayStatus(booking) === state.bookingFilter)
-          .sort(sortBookingsForDisplay);
-      }
-
-      function getBookingDisplayStatus(booking) {
-        if (booking.status === "canceled") return "canceled";
-        return dateFromKey(booking.date) < TODAY ? "completed" : "upcoming";
-      }
-
-      function isUpcomingBooking(booking) {
-        return getBookingDisplayStatus(booking) === "upcoming";
-      }
-
-      function sortBookingsForDisplay(left, right) {
-        const leftValue = getBookingSortValue(left);
-        const rightValue = getBookingSortValue(right);
-        if (state.bookingFilter === "completed" || state.bookingFilter === "canceled") {
-          return rightValue - leftValue;
-        }
-        return leftValue - rightValue;
-      }
-
-      function getBookingSortValue(booking) {
-        return dateFromKey(booking.date).getTime() + getBookingTimeOffset(booking);
-      }
-
-      function getBookingTimeOffset(booking) {
-        const rawTime = booking.startTime || String(booking.displayTime || "").match(/\d{1,2}:\d{2}\s*[AP]M/i)?.[0] || "";
-        const match = rawTime.match(/^(\d{1,2}):(\d{2})\s*([AP]M)$/i);
-        if (!match) return 0;
-
-        let hours = Number(match[1]);
-        const minutes = Number(match[2]);
-        const meridiem = match[3].toUpperCase();
-        if (meridiem === "PM" && hours !== 12) hours += 12;
-        if (meridiem === "AM" && hours === 12) hours = 0;
-        return ((hours * 60) + minutes) * 60000;
-      }
-
-      function getBookingEmptyMessage() {
-        if (state.bookingFilter === "completed") return "No completed visits for this truck.";
-        if (state.bookingFilter === "canceled") return "No canceled visits for this truck.";
-        return "No upcoming visits. Schedule your first visit.";
-      }
-
-      function getBookingFilterLabel(filter) {
-        if (filter === "completed") return "Completed visits";
-        if (filter === "canceled") return "Canceled visits";
-        return "Upcoming visits";
-      }
-
-      function createBookedAction(label, onClick, danger = false) {
-        const button = createEl("button", `booked-action-btn${danger ? " delete" : ""}`, label);
-        button.type = "button";
-        button.addEventListener("click", onClick);
-        return button;
-      }
-
-      function editBooking(id) {
-        const booking = getUserBookings().find((item) => item.id === id);
-        if (!booking) return;
-        state.editingBookingId = id;
-        state.editingDraft = { ...booking };
-        renderBookedDates();
-      }
-
-      function updateBookedTime(field, value) {
-        if (!state.editingDraft) return;
-        state.editingDraft[field] = value;
-      }
-
-      function saveBookingTime(id) {
-        if (!state.currentUser || !state.editingDraft) return;
-        if (TIME_OPTIONS.indexOf(state.editingDraft.startTime) >= TIME_OPTIONS.indexOf(state.editingDraft.endTime)) {
-          window.alert("End time must be later than start time.");
-          return;
-        }
-
-        const bookings = getUserBookings();
-        const index = bookings.findIndex((booking) => booking.id === id);
-        if (index === -1) return;
-
-        bookings[index] = {
-          ...bookings[index],
-          startTime: state.editingDraft.startTime,
-          endTime: state.editingDraft.endTime
-        };
-
-        state.editingBookingId = null;
-        state.editingDraft = null;
-        saveBookings();
-        renderBookedDates();
-      }
-
-      function cancelEditBooking() {
-        state.editingBookingId = null;
-        state.editingDraft = null;
-        renderBookedDates();
-      }
-
-      function cancelBookingItem(id) {
-        showConfirmation({
-          icon: "🗑️",
-          title: "Cancel Booking",
-          message: "Are you sure you want to cancel this booking?",
-          onConfirm: () => {
-            const booking = getUserBookings().find((item) => item.id === id);
-            if (booking) {
-              booking.status = "canceled";
-              booking.canceledAt = new Date().toISOString();
-            }
-            state.editingBookingId = null;
-            state.editingDraft = null;
-            saveBookings();
-            renderBookedDates();
-            renderCarousel();
-            renderGrid();
-            if (state.currentPropertyId) renderCalendar();
-          }
+      // ==========================================
+      // EVENT LISTENERS & STATUS
+      // ==========================================
+      function bindEvents() {
+        $("truckDropdown").addEventListener("change", handleTruckSelect);
+        $("showAddPinBtn").addEventListener("click", () => {
+          $("addPinForm").classList.remove("hidden");
+          $("showAddPinBtn").classList.add("hidden");
+          $("newPinInput").focus();
         });
-      }
-
-      function goToPropertyBooking(propertyId) {
-        const index = PROPERTIES.findIndex((property) => property.id === propertyId);
-        if (index === -1) return;
-        state.currentCarouselIndex = index;
-        viewBookingDetail();
-      }
-
-      function openDetails(property) {
-        if (!property) return;
-        state.previousFocus = document.activeElement;
-        $("detailsModalTitle").textContent = property.name;
-        renderDetailsDescription(property.description);
-        $("detailsModalAddress").textContent = property.address;
-        $("detailsModal").classList.add("active");
-        $("detailsCloseBtn").focus();
-      }
-
-      function renderDetailsDescription(description) {
-        const container = $("detailsModalDescription");
-        const paragraphs = String(description || "")
-          .split(/\n+/)
-          .map((paragraph) => paragraph.trim())
-          .filter(Boolean);
-
-        container.replaceChildren();
-
-        if (!paragraphs.length) {
-          container.textContent = "-";
-          return;
-        }
-
-        paragraphs.forEach((paragraph) => {
-          container.appendChild(createEl("p", "details-paragraph", paragraph));
+        $("savePinBtn").addEventListener("click", handleSavePin);
+        $("loginBtn").addEventListener("click", handleLogin);
+        $("loginPinInput").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") handleLogin();
         });
-      }
-
-      function closeDetails() {
-        $("detailsModal").classList.remove("active");
-        if (state.previousFocus && typeof state.previousFocus.focus === "function") {
-          state.previousFocus.focus();
-        }
-      }
-
-      function showBookingStatus(message, isError) {
-        $("bookingStatus").textContent = message;
-        $("bookingStatus").classList.toggle("error", Boolean(isError));
-      }
-
-      function getCurrentProperty() {
-        return PROPERTIES[state.currentCarouselIndex] || PROPERTIES[0];
-      }
-
-      function getPropertyById(id) {
-        return PROPERTIES.find((property) => property.id === Number(id));
-      }
-
-      function getUserBookings() {
-        if (!state.currentUser) return [];
-        state.bookings[state.currentUser.id] ||= [];
-        return state.bookings[state.currentUser.id];
-      }
-
-      function getBookingsForCurrentTruck() {
-        if (!state.currentUser) return [];
-        const sheetBookings = state.sheetBookings.filter((booking) => sameTruckName(booking.truckName, state.currentUser.name));
-        const seen = new Set();
-
-        return [...sheetBookings, ...getUserBookings()].filter((booking) => {
-          const key = [
-            normalizeName(booking.propName),
-            booking.date,
-            booking.displayTime || `${booking.startTime || ""} to ${booking.endTime || ""}`
-          ].join("|");
-
-          if (seen.has(key)) return false;
-          seen.add(key);
-          return true;
+        $("confirmPinInput").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") handleSavePin();
         });
-      }
 
-      function getAllBookings() {
-        return Object.values(state.bookings).flat().filter((booking) => booking.status !== "canceled");
-      }
-
-      function getBookedCount(propertyId, monthDate) {
-        const month = monthKey(monthDate);
-        const property = getPropertyById(propertyId);
-        const dates = getAllBookedDatesForProperty(propertyId);
-
-        if (isNorthcreek(property)) {
-          const bookableWeeks = getBookableWeekKeysInMonth(monthDate);
-          return new Set(dates.map(weekKey).filter((week) => bookableWeeks.has(week))).size;
-        }
-
-        return dates.some((dateKey) => dateKey.startsWith(month)) ? 1 : 0;
-      }
-
-      function getSlotsRemaining(propertyId, monthDate) {
-        const property = getPropertyById(propertyId);
-        if (!property) return 0;
-        return Math.max(0, getMonthlyCapacity(property, monthDate) - getBookedCount(propertyId, monthDate));
-      }
-
-      function isDateUnavailable(propertyId, dateKey) {
-        if (isExceptionDate(propertyId, dateKey)) return false;
-
-        const property = getPropertyById(propertyId);
-        const bookedDates = getAllBookedDatesForProperty(propertyId);
-
-        if (isNorthcreek(property)) {
-          const targetWeek = weekKey(dateKey);
-          return bookedDates.some((bookedDate) => weekKey(bookedDate) === targetWeek);
-        }
-
-        const targetMonth = monthKey(dateKey);
-        return bookedDates.some((bookedDate) => monthKey(bookedDate) === targetMonth);
-      }
-
-      function getAllBookedDatesForProperty(propertyId) {
-        const sheetDates = OCCUPIED_DATES[propertyId] || [];
-        const localDates = getAllBookings()
-          .filter((booking) => booking.propId === propertyId)
-          .map((booking) => booking.date);
-        return [...new Set([...sheetDates, ...localDates])];
-      }
-
-      function getSheetBookedTotal(propertyId) {
-        return state.sheetBookings.filter((booking) => booking.propId === propertyId).length;
-      }
-
-      function getMonthlyCapacity(property, monthDate) {
-        if (isNorthcreek(property)) return countBookableWeeksInMonth(monthDate);
-        return 1;
-      }
-
-      function getVisitFrequencyValue(property) {
-        return "1";
-      }
-
-      function getVisitFrequencyLabel(property) {
-        return isNorthcreek(property) ? "Visit/Week" : "Visit/Month";
-      }
-
-      function isNorthcreek(property) {
-        return normalizeName(property?.name) === "northcreek";
-      }
-
-      function countBookableWeeksInMonth(monthDate) {
-        return getBookableWeekKeysInMonth(monthDate).size;
-      }
-
-      function getBookableWeekKeysInMonth(monthDate) {
-        const year = monthDate.getFullYear();
-        const month = monthDate.getMonth();
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
-        const weeks = new Set();
-
-        for (let day = 1; day <= daysInMonth; day += 1) {
-          const date = new Date(year, month, day);
-          const dayOfWeek = date.getDay();
-          if (dayOfWeek !== 0 && dayOfWeek !== 6) weeks.add(weekKey(toDateKey(date)));
-        }
-
-        return weeks;
-      }
-
-      function weekKey(dateKey) {
-        const date = dateFromKey(dateKey);
-        const day = date.getDay() || 7;
-        date.setDate(date.getDate() + 4 - day);
-        const yearStart = new Date(date.getFullYear(), 0, 1);
-        const week = Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
-        return `${date.getFullYear()}-W${String(week).padStart(2, "0")}`;
-      }
-
-      function hasTruckPassword(truck) {
-        return Boolean(String(truck?.password || "").trim());
-      }
-
-      function isExceptionDate(propertyId, dateKey) {
-        return (EXCEPTION_DATES[propertyId] || []).includes(dateKey);
-      }
-
-      function sameTruckName(left, right) {
-        return normalizeName(left) === normalizeName(right);
-      }
-
-      function buildDemoOccupiedDates() {
-        return {
-          1: demoDatesForWeekday(5, 4),
-          2: demoDatesForWeekday(2, 4),
-          3: demoDatesForWeekday(3, 4),
-          4: demoDatesForWeekday(4, 2),
-          5: demoDatesForWeekday(1, 4)
-        };
-      }
-
-      function demoDatesForWeekday(weekday, count) {
-        const dates = [];
-        const probe = new Date(MIN_MONTH);
-
-        while (probe.getMonth() === MIN_MONTH.getMonth() && dates.length < count) {
-          if (probe >= TODAY && probe.getDay() === weekday) {
-            dates.push(toDateKey(probe));
-          }
-          probe.setDate(probe.getDate() + 1);
-        }
-
-        return dates;
-      }
-
-      function loadBookings() {
-        try {
-          const raw = window.localStorage.getItem(STORAGE_KEY);
-          if (!raw) return {};
-          const parsed = JSON.parse(raw);
-          return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
-        } catch {
-          return {};
-        }
-      }
-
-      function saveBookings() {
-        try {
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state.bookings));
-        } catch {
-          // Local storage can be unavailable in private windows or locked-down browsers.
-        }
-      }
-
-      function createBookingId() {
-        if (window.crypto && typeof window.crypto.randomUUID === "function") {
-          return window.crypto.randomUUID();
-        }
-        return `booking-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-      }
-
-      function createEl(tag, className = "", text = "") {
-        const element = document.createElement(tag);
-        if (className) element.className = className;
-        if (text) element.textContent = text;
-        return element;
-      }
-
-      function startOfDay(date) {
-        return new Date(date.getFullYear(), date.getMonth(), date.getDate());
-      }
-
-      function startOfMonth(date) {
-        return new Date(date.getFullYear(), date.getMonth(), 1);
-      }
-
-      function compareMonths(left, right) {
-        return (left.getFullYear() * 12 + left.getMonth()) - (right.getFullYear() * 12 + right.getMonth());
-      }
-
-      function monthKey(date) {
-        if (typeof date === "string") return date.slice(0, 7);
-        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
-      }
-
-      function toDateKey(date) {
-        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-      }
-
-      function dateFromKey(dateKey) {
-        const [year, month, day] = dateKey.split("-").map(Number);
-        return new Date(year, month - 1, day);
-      }
-
-      function formatMonth(date) {
-        return date.toLocaleDateString("en-US", { month: "long", year: "numeric" });
-      }
-
-      function formatMountainDate(date) {
-        return date.toLocaleDateString("en-US", {
-          timeZone: MOUNTAIN_TIME_ZONE,
-          month: "short",
-          day: "numeric",
-          year: "numeric"
+        $("monthFilter").addEventListener("change", (e) => {
+          state.monthFilter = e.target.value;
+          renderAvailableDates();
         });
-      }
+        $("startTimeSelect").addEventListener("change", updateSelectionFooter);
+        $("endTimeSelect").addEventListener("change", updateSelectionFooter);
+        $("submitBookingBtn").addEventListener("click", handleSubmitBookings);
 
-      function formatMountainTime(date) {
-        return `${date.toLocaleTimeString("en-US", {
-          timeZone: MOUNTAIN_TIME_ZONE,
-          hour: "numeric",
-          minute: "2-digit"
-        })} MST`;
-      }
-
-      function formatShortDate(dateKey) {
-        return dateFromKey(dateKey).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-      }
-
-      function formatFullDate(dateKey) {
-        return dateFromKey(dateKey).toLocaleDateString("en-US", {
-          weekday: "short",
-          month: "short",
-          day: "numeric",
-          year: "numeric"
+        $("refreshBtn").addEventListener("click", async () => {
+          await loadBookings2027();
+          renderAll();
+          setBookingStatus("Schedule synced with Supabase.", "success");
         });
+        $("themeBtn").addEventListener("click", toggleTheme);
+        $("logoutBtn").addEventListener("click", logout);
+      }
+
+      function setAuthStatus(msg, type = "") {
+        const el = $("authStatus");
+        el.textContent = msg;
+        el.className = `status-msg${type ? " " + type : ""}`;
+      }
+
+      function setBookingStatus(msg, type = "") {
+        const el = $("bookingStatus");
+        el.textContent = msg;
+        el.className = `status-msg${type ? " " + type : ""}`;
       }
     })();
   </script>

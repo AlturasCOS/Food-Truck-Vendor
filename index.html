@@ -3,43 +3,43 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027 Food Truck Booking Portal - Alturas Capital Partners</title>
+  <title>2027 Food Truck Booking System - Alturas Capital Partners</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #07090f;
-      --surface: #0e131f;
-      --card: #131a29;
-      --card-2: #192236;
+      --bg: #050609;
+      --surface: #0b0d14;
+      --card: #101521;
+      --card-2: #151b2a;
       --accent: #2f6fd1;
       --accent-light: #78a8ff;
-      --danger: #ff6b6b;
-      --success: #3dd68c;
+      --danger: #ff6363;
+      --success: #44d69b;
       --warning: #f5b942;
       --text: #f4f7fb;
-      --muted: #9aa5bc;
-      --border: #253149;
-      --shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-      --radius: 10px;
+      --muted: #a8b0c2;
+      --border: #263045;
+      --shadow: 0 22px 60px rgba(0, 0, 0, 0.38);
+      --radius: 8px;
     }
 
     html.light-mode {
-      --bg: #f4f7fc;
+      --bg: #f6f8fc;
       --surface: #ffffff;
       --card: #ffffff;
       --card-2: #eef3fb;
-      --accent: #2563eb;
-      --accent-light: #1d4ed8;
-      --danger: #dc2626;
-      --success: #059669;
-      --warning: #d97706;
+      --accent: #2f6fd1;
+      --accent-light: #1957ad;
+      --danger: #b91c1c;
+      --success: #047857;
+      --warning: #b45309;
       --text: #111827;
       --muted: #4b5563;
-      --border: #cbd5e1;
-      --shadow: 0 18px 42px rgba(15, 23, 42, 0.08);
+      --border: #b8c7dd;
+      --shadow: 0 22px 60px rgba(30, 41, 59, 0.14);
     }
 
     * {
@@ -48,15 +48,25 @@
       padding: 0;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       min-height: 100vh;
+      overflow-x: hidden;
       background:
-        radial-gradient(circle at top left, rgba(47, 111, 209, 0.14), transparent 34rem),
-        var(--bg);
+        radial-gradient(circle at top left, rgba(47, 111, 209, 0.15), transparent 32rem),
+        linear-gradient(135deg, #050609 0%, #0b0d14 52%, #050609 100%);
       color: var(--text);
       font-family: "DM Sans", system-ui, -apple-system, sans-serif;
-      line-height: 1.5;
       transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    html.light-mode body {
+      background:
+        radial-gradient(circle at top left, rgba(47, 111, 209, 0.08), transparent 32rem),
+        linear-gradient(135deg, #ffffff 0%, #f3f4f6 52%, #ffffff 100%);
     }
 
     button, input, select {
@@ -72,212 +82,260 @@
     .app-header {
       position: sticky;
       top: 0;
-      z-index: 100;
+      z-index: 200;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      padding: 14px 32px;
-      background: rgba(14, 19, 31, 0.92);
+      gap: 20px;
+      min-height: 72px;
+      padding: 0 36px;
+      background: rgba(11, 13, 20, 0.92);
       border-bottom: 1px solid var(--border);
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
     }
 
     html.light-mode .app-header {
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
     }
 
-    .brand {
+    .logo {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
+      text-decoration: none;
     }
 
-    .brand-logo {
-      width: 68px;
-      height: 40px;
+    .logo-badge {
+      display: grid;
+      width: 82px;
+      height: 46px;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .logo-image {
+      width: 100%;
+      height: 100%;
       object-fit: contain;
     }
 
-    .brand-title {
+    .logo-main {
+      display: block;
       font-family: "Bebas Neue", sans-serif;
-      font-size: 20px;
-      letter-spacing: 1.4px;
+      font-size: 17px;
+      letter-spacing: 1.2px;
       line-height: 1;
     }
 
-    .brand-sub {
+    .logo-sub {
+      display: block;
       color: var(--muted);
-      font-size: 11px;
+      font-size: 9.5px;
       font-weight: 700;
-      letter-spacing: 1.2px;
+      letter-spacing: 1.5px;
       text-transform: uppercase;
+      margin-top: 3px;
     }
 
-    .header-right {
+    .header-controls {
       display: flex;
       align-items: center;
       gap: 12px;
       flex-wrap: wrap;
     }
 
-    .quota-pill {
+    .quota-badge {
       padding: 6px 12px;
-      border: 1px solid rgba(61, 214, 140, 0.35);
+      border: 1px solid rgba(68, 214, 155, 0.35);
       border-radius: 999px;
-      background: rgba(61, 214, 140, 0.1);
+      background: rgba(68, 214, 155, 0.1);
       color: var(--success);
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
     }
 
-    .quota-pill.full {
-      border-color: rgba(255, 107, 107, 0.35);
-      background: rgba(255, 107, 107, 0.1);
+    .quota-badge.full {
+      border-color: rgba(255, 99, 99, 0.35);
+      background: rgba(255, 99, 99, 0.1);
       color: var(--danger);
     }
 
-    .vendor-badge {
+    .vendor-name {
       color: var(--accent-light);
       font-size: 13px;
       font-weight: 700;
     }
 
-    .btn-ghost {
+    .plain-btn {
+      min-height: 38px;
       padding: 8px 14px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      border: 1px solid rgba(120, 168, 255, 0.28);
+      border-radius: 6px;
       background: transparent;
       color: var(--muted);
       cursor: pointer;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
       transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
     }
 
-    .btn-ghost:hover {
+    .plain-btn:hover {
       border-color: var(--accent-light);
+      background: rgba(47, 111, 209, 0.1);
       color: var(--accent-light);
-      background: rgba(47, 111, 209, 0.08);
     }
 
     /* Login / PIN Screen */
-    .auth-screen {
-      min-height: 100vh;
+    .login-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
       display: grid;
       place-items: center;
-      padding: 24px;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(47, 111, 209, 0.22), transparent 28rem),
+        var(--bg);
     }
 
-    .auth-card {
-      width: min(440px, 100%);
-      padding: 36px 32px;
+    .login-card {
+      width: min(460px, 100%);
+      padding: 40px 34px;
       border: 1px solid var(--border);
       border-radius: var(--radius);
       background: var(--card);
       box-shadow: var(--shadow);
     }
 
-    .auth-header {
+    .login-header {
       text-align: center;
       margin-bottom: 28px;
     }
 
-    .auth-icon {
-      font-size: 36px;
-      margin-bottom: 10px;
+    .login-logo {
+      display: grid;
+      width: 58px;
+      height: 58px;
+      place-items: center;
+      margin: 0 auto 14px;
+      border: 1px solid rgba(120, 168, 255, 0.25);
+      border-radius: var(--radius);
+      background: rgba(47, 111, 209, 0.12);
+      font-size: 28px;
     }
 
-    .auth-title {
+    .login-title {
       font-family: "Bebas Neue", sans-serif;
       font-size: 34px;
-      letter-spacing: 1.6px;
-      line-height: 1.05;
+      letter-spacing: 1.8px;
     }
 
-    .auth-subtitle {
+    .login-subtitle {
       color: var(--muted);
       font-size: 13px;
-      margin-top: 4px;
     }
 
-    .form-group {
-      display: grid;
-      gap: 8px;
-      margin-bottom: 18px;
+    .login-section {
+      margin-bottom: 20px;
     }
 
-    .form-label {
+    .section-label {
+      display: block;
+      margin-bottom: 10px;
       color: var(--accent-light);
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: 1.3px;
+      letter-spacing: 1.5px;
       text-transform: uppercase;
     }
 
-    .input-control {
+    .truck-select, .password-input {
       width: 100%;
-      min-height: 46px;
-      padding: 11px 14px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      min-height: 48px;
+      padding: 12px 15px;
+      border: 1px solid rgba(120, 168, 255, 0.28);
+      border-radius: var(--radius);
       background: var(--surface);
       color: var(--text);
       font-size: 14px;
+      font-weight: 600;
     }
 
-    .input-control:focus {
+    .truck-select:focus, .password-input:focus {
       outline: none;
       border-color: var(--accent-light);
-      box-shadow: 0 0 0 3px rgba(120, 168, 255, 0.14);
+      box-shadow: 0 0 0 3px rgba(120, 168, 255, 0.12);
     }
 
     .pin-notice {
       padding: 12px 14px;
-      border: 1px solid rgba(245, 185, 66, 0.32);
-      border-radius: 8px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(245, 185, 66, 0.34);
+      border-radius: var(--radius);
       background: rgba(245, 185, 66, 0.08);
       color: var(--warning);
       font-size: 13px;
-      margin-bottom: 14px;
     }
 
-    .btn-primary {
-      width: 100%;
-      min-height: 46px;
-      padding: 12px 18px;
-      border: 0;
-      border-radius: 8px;
+    .primary-action, .submit-btn, .btn {
+      min-height: 48px;
+      padding: 13px 20px;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
       background: var(--accent);
-      color: #ffffff;
+      color: #fff;
       cursor: pointer;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
-      letter-spacing: 1px;
+      letter-spacing: 1.4px;
+      text-align: center;
       text-transform: uppercase;
-      transition: background 0.18s ease, transform 0.18s ease, opacity 0.18s ease;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease, opacity 0.18s ease;
     }
 
+    .primary-action:hover:not(:disabled),
     .btn-primary:hover:not(:disabled) {
-      background: #3b7ee6;
+      border-color: var(--accent-light);
+      background: var(--accent-light);
+      color: #07101d;
       transform: translateY(-1px);
     }
 
-    .btn-primary:disabled {
+    .submit-btn {
+      border-color: var(--success);
+      background: var(--success);
+      color: #03140c;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      border-color: #6ee7b4;
+      background: #6ee7b4;
+      color: #03140c;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      border-color: rgba(120, 168, 255, 0.34);
+      background: transparent;
+      color: var(--accent-light);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent-light);
+      background: rgba(47, 111, 209, 0.12);
+    }
+
+    .primary-action:disabled, .submit-btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
+      transform: none;
     }
 
-    .btn-success {
-      background: var(--success);
-      color: #04150d;
-    }
-
-    .btn-success:hover:not(:disabled) {
-      background: #53e39d;
-    }
-
-    .status-msg {
+    .status-line {
       min-height: 20px;
       margin-top: 12px;
       font-size: 13px;
@@ -285,644 +343,1228 @@
       color: var(--accent-light);
     }
 
-    .status-msg.error {
+    .status-line.error {
       color: var(--danger);
     }
 
-    .status-msg.success {
+    .status-line.success {
       color: var(--success);
     }
 
     /* Main Workspace */
-    .workspace {
+    .main-layout {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 360px;
-      gap: 28px;
-      width: min(1320px, 100%);
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 350px);
+      gap: 30px;
+      width: min(1380px, 100%);
       margin: 0 auto;
-      padding: 32px 28px 64px;
+      padding: 40px 32px 64px;
     }
 
-    .hero-banner {
-      margin-bottom: 24px;
+    .hero {
+      margin-bottom: 36px;
     }
 
     .hero-eyebrow {
+      margin-bottom: 10px;
       color: var(--accent-light);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      margin-bottom: 14px;
+      font-family: "Bebas Neue", sans-serif;
+      font-size: clamp(54px, 8vw, 92px);
+      font-weight: 400;
+      line-height: 0.92;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+    }
+
+    .hero h1 span {
+      display: block;
+      color: var(--accent-light);
+    }
+
+    .hero-sub {
+      max-width: 580px;
+      margin-bottom: 24px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      gap: 6px;
+      padding: 5px;
+      border: 1px solid rgba(120, 168, 255, 0.22);
+      border-radius: var(--radius);
+      background: rgba(47, 111, 209, 0.08);
+    }
+
+    .toggle-btn {
+      min-height: 38px;
+      padding: 8px 18px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: 2.4px;
+      letter-spacing: 1.2px;
       text-transform: uppercase;
+      transition: background 0.18s ease, color 0.18s ease;
     }
 
-    .hero-banner h1 {
-      font-family: "Bebas Neue", sans-serif;
-      font-size: clamp(38px, 5vw, 54px);
-      letter-spacing: 1.8px;
-      line-height: 1;
-      margin: 6px 0 8px;
+    .toggle-btn.active {
+      background: var(--accent);
+      color: #fff;
     }
 
-    .hero-banner p {
-      color: var(--muted);
-      font-size: 14px;
-      max-width: 660px;
+    /* CAROUSEL LANDING PAGE */
+    .carousel-wrapper {
+      width: min(740px, 100%);
+      margin: 0 auto;
     }
 
-    /* Property Selector Cards */
-    .property-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 24px;
-    }
-
-    .property-tab {
-      text-align: left;
-      padding: 18px;
+    .property-card-large,
+    .detail-card,
+    .booking-panel,
+    .booked-panel,
+    .details-modal-card {
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      background: var(--card);
-      cursor: pointer;
-      transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
-    }
-
-    .property-tab:hover {
-      border-color: var(--accent-light);
-      transform: translateY(-2px);
-    }
-
-    .property-tab.active {
-      border-color: var(--accent);
-      background: linear-gradient(135deg, rgba(47, 111, 209, 0.2), var(--card));
-      box-shadow: 0 0 0 1px var(--accent);
-    }
-
-    .prop-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .prop-name {
-      font-family: "Bebas Neue", sans-serif;
-      font-size: 24px;
-      letter-spacing: 1px;
-      line-height: 1;
-    }
-
-    .prop-cadence {
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(120, 168, 255, 0.14);
-      color: var(--accent-light);
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-    }
-
-    .prop-address {
-      color: var(--muted);
-      font-size: 12px;
-      margin-bottom: 10px;
-    }
-
-    .prop-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--text);
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-
-    .prop-meta span {
-      color: var(--muted);
-    }
-
-    /* Booking Panel */
-    .panel-card {
-      padding: 24px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--card);
+      background: linear-gradient(135deg, rgba(47, 111, 209, 0.12), rgba(16, 21, 33, 0.82));
       box-shadow: var(--shadow);
     }
 
-    .panel-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-      padding-bottom: 18px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid var(--border);
+    html.light-mode .property-card-large,
+    html.light-mode .detail-card,
+    html.light-mode .booking-panel,
+    html.light-mode .booked-panel,
+    html.light-mode .details-modal-card {
+      background: #ffffff;
     }
 
-    .panel-title {
+    .property-card-large {
+      overflow: hidden;
+    }
+
+    .card-image-large {
+      position: relative;
+      display: grid;
+      min-height: 250px;
+      aspect-ratio: 16 / 9;
+      place-items: center;
+      overflow: hidden;
+      background: var(--property-gradient, linear-gradient(135deg, #1c4f8f, #12314f));
+    }
+
+    .property-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .has-photo .property-photo {
+      opacity: 1;
+    }
+
+    .has-photo .property-mark {
+      display: none;
+    }
+
+    .property-mark {
+      position: relative;
+      display: grid;
+      width: 104px;
+      height: 104px;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 22px;
+      background: rgba(5, 6, 9, 0.35);
+      color: #fff;
       font-family: "Bebas Neue", sans-serif;
-      font-size: 28px;
-      letter-spacing: 1.2px;
-      line-height: 1.05;
+      font-size: 44px;
     }
 
-    .panel-note {
+    .image-controls {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(5, 6, 9, 0.65);
+      color: #fff;
+      backdrop-filter: blur(8px);
+    }
+
+    .image-control-btn {
+      width: 28px;
+      height: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      background: transparent;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .image-counter {
+      font-size: 11px;
+      font-weight: 800;
+      min-width: 40px;
+      text-align: center;
+    }
+
+    .card-content-large {
+      padding: 36px;
+      text-align: center;
+    }
+
+    .card-name-large {
+      font-family: "Bebas Neue", sans-serif;
+      font-size: clamp(38px, 5vw, 52px);
+      font-weight: 400;
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+    }
+
+    .card-address-large {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+
+    .card-meta-large {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid rgba(120, 168, 255, 0.2);
+    }
+
+    .meta-value {
+      color: var(--accent-light);
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 32px;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .meta-label {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+    }
+
+    .rule-banner {
+      margin-bottom: 24px;
+      padding: 14px 18px;
+      border: 1px solid rgba(68, 214, 155, 0.25);
+      border-radius: var(--radius);
+      background: rgba(68, 214, 155, 0.08);
+      color: var(--success);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .carousel-controls {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 26px;
+    }
+
+    .icon-btn {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      border: 1px solid rgba(120, 168, 255, 0.28);
+      border-radius: 999px;
+      background: rgba(47, 111, 209, 0.09);
+      color: var(--accent-light);
+      cursor: pointer;
+      font-size: 24px;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent-light);
+      background: rgba(47, 111, 209, 0.18);
+    }
+
+    .carousel-indicator {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .indicator-dot {
+      width: 10px;
+      height: 10px;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(120, 168, 255, 0.32);
+      cursor: pointer;
+      transition: width 0.18s ease, background 0.18s ease;
+    }
+
+    .indicator-dot.active {
+      width: 30px;
+      background: var(--accent-light);
+    }
+
+    /* GRID VIEW (3 Properties) */
+    .properties-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .property-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--card);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .property-card:hover {
+      border-color: var(--accent-light);
+      transform: translateY(-4px);
+    }
+
+    .card-image {
+      position: relative;
+      display: grid;
+      aspect-ratio: 16 / 9;
+      place-items: center;
+      background: var(--property-gradient);
+    }
+
+    .card-image .property-mark {
+      width: 68px;
+      height: 68px;
+      font-size: 28px;
+    }
+
+    .card-body {
+      padding: 18px;
+    }
+
+    .card-name {
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 26px;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+
+    .card-address {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+    .card-cadence-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(120, 168, 255, 0.14);
+      color: var(--accent-light);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    /* BOOKING DETAIL VIEW (LIST VIEW DEFAULT + CALENDAR TOGGLE) */
+    .detail-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      border: 0;
+      background: transparent;
+      color: var(--accent-light);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+    }
+
+    .detail-card {
+      padding: 26px 30px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .detail-name {
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 38px;
+      letter-spacing: 1.5px;
+      line-height: 1;
+    }
+
+    .detail-address {
       color: var(--muted);
       font-size: 13px;
       margin-top: 4px;
     }
 
-    .filter-bar {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+    .booking-panel {
+      padding: 28px;
     }
 
-    .filter-select {
-      min-height: 38px;
-      padding: 6px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--surface);
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    /* Shift Bar */
-    .shift-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-      padding: 14px 16px;
-      margin-bottom: 18px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--card-2);
-    }
-
-    .shift-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .shift-controls label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--accent-light);
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      margin-right: 4px;
-    }
-
-    .time-select {
-      padding: 6px 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: var(--surface);
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    /* Available Dates List */
-    .dates-list {
-      display: grid;
-      gap: 8px;
-      max-height: 460px;
-      overflow-y: auto;
-      padding-right: 4px;
-      margin-bottom: 20px;
-    }
-
-    .date-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 13px 16px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--surface);
-      cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
-
-    .date-row:hover:not(.disabled) {
-      border-color: var(--accent-light);
-      background: rgba(47, 111, 209, 0.08);
-    }
-
-    .date-row.selected {
-      border-color: var(--success);
-      background: rgba(61, 214, 140, 0.1);
-    }
-
-    .date-row.disabled {
-      opacity: 0.48;
-      cursor: not-allowed;
-    }
-
-    .date-row-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .date-checkbox {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--success);
-      cursor: pointer;
-    }
-
-    .date-label {
-      font-size: 15px;
-      font-weight: 600;
-    }
-
-    .date-badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(61, 214, 140, 0.14);
-      color: var(--success);
-    }
-
-    .date-badge.locked {
-      background: rgba(255, 107, 107, 0.12);
-      color: var(--danger);
-    }
-
-    .empty-state {
-      padding: 32px 16px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 14px;
-      border: 1px dashed var(--border);
-      border-radius: 8px;
-    }
-
-    .submit-footer {
+    .booking-panel-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
       flex-wrap: wrap;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
     }
 
-    .selection-summary {
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .selection-summary strong {
-      color: var(--text);
-    }
-
-    .submit-footer .btn-primary {
-      width: auto;
-      min-width: 210px;
-    }
-
-    /* Sidebar */
-    .sidebar {
-      position: sticky;
-      top: 84px;
-      align-self: start;
-    }
-
-    .sidebar-title {
+    .booking-panel-title {
       font-family: "Bebas Neue", sans-serif;
-      font-size: 24px;
-      letter-spacing: 1.2px;
-      margin-bottom: 4px;
+      font-size: 28px;
+      letter-spacing: 1.4px;
     }
 
-    .sidebar-sub {
-      color: var(--muted);
-      font-size: 12px;
-      margin-bottom: 14px;
+    /* Selected Dates & Times Editor */
+    .selected-dates-section {
+      margin-bottom: 22px;
+      padding: 18px;
+      border: 1px solid rgba(68, 214, 155, 0.26);
+      border-radius: var(--radius);
+      background: rgba(68, 214, 155, 0.07);
     }
 
-    .booking-list {
-      display: grid;
-      gap: 10px;
-      max-height: 70vh;
-      overflow-y: auto;
-    }
-
-    .booking-item {
-      padding: 14px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--surface);
-    }
-
-    .booking-item.exception {
-      border-color: rgba(245, 185, 66, 0.45);
-    }
-
-    .booking-prop {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-weight: 700;
-      font-size: 14px;
-      color: var(--accent-light);
-      margin-bottom: 4px;
-    }
-
-    .exception-tag {
-      font-size: 10px;
-      padding: 2px 6px;
-      border-radius: 4px;
-      background: rgba(245, 185, 66, 0.16);
-      color: var(--warning);
+    .selected-dates-label {
+      margin-bottom: 12px;
+      color: var(--success);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
       text-transform: uppercase;
     }
 
-    .booking-date-text {
+    .selected-dates-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .selected-date-item {
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) auto auto;
+      gap: 12px;
+      align-items: center;
+      padding: 11px 14px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.24);
+    }
+
+    html.light-mode .selected-date-item {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .date-display {
+      color: var(--success);
       font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 2px;
+      font-weight: 700;
     }
 
-    .booking-time-text {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-
-    .booking-actions {
+    .time-inputs {
       display: flex;
+      align-items: center;
       gap: 8px;
     }
 
-    .btn-mini {
-      flex: 1;
+    .time-input {
+      min-height: 36px;
       padding: 6px 10px;
-      border: 1px solid var(--border);
+      border: 1px solid rgba(120, 168, 255, 0.28);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .remove-date-btn {
+      padding: 6px 10px;
+      border: 1px solid rgba(255, 99, 99, 0.3);
       border-radius: 6px;
       background: transparent;
+      color: var(--danger);
       cursor: pointer;
       font-size: 11px;
       font-weight: 700;
-      text-transform: uppercase;
     }
 
-    .btn-mini:hover {
-      border-color: var(--accent-light);
+    /* Expandable Month Accordion Bars (Default List View) */
+    .month-accordion-list {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .month-bar {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .month-bar-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 18px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .month-bar-header:hover {
+      background: rgba(47, 111, 209, 0.08);
+    }
+
+    .month-bar-title {
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 24px;
+      letter-spacing: 1.2px;
       color: var(--accent-light);
     }
 
-    .btn-mini.danger {
+    .month-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .month-open-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(68, 214, 155, 0.12);
+      color: var(--success);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .month-open-pill.full {
+      background: rgba(255, 99, 99, 0.12);
       color: var(--danger);
-      border-color: rgba(255, 107, 107, 0.3);
     }
 
-    .btn-mini.danger:hover {
-      background: rgba(255, 107, 107, 0.1);
-      border-color: var(--danger);
+    .month-chevron {
+      font-size: 14px;
+      color: var(--muted);
+      transition: transform 0.2s ease;
     }
 
-    @media (max-width: 980px) {
-      .workspace {
+    .month-bar.open .month-chevron {
+      transform: rotate(180deg);
+    }
+
+    .month-bar-body {
+      display: none;
+      padding: 12px 18px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--card-2);
+    }
+
+    .month-bar.open .month-bar-body {
+      display: grid;
+      gap: 8px;
+    }
+
+    .list-date-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .list-date-row:hover:not(.disabled) {
+      border-color: var(--accent-light);
+      background: rgba(47, 111, 209, 0.1);
+    }
+
+    .list-date-row.selected {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .list-date-row.disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .list-date-text {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .list-date-tag {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--success);
+    }
+
+    .list-date-row.selected .list-date-tag {
+      color: #fff;
+    }
+
+    .list-date-row.disabled .list-date-tag {
+      color: var(--danger);
+    }
+
+    /* Optional Calendar Grid View (2027+) */
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .calendar-month {
+      color: var(--accent-light);
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 32px;
+      letter-spacing: 1.6px;
+    }
+
+    .cal-nav-btn {
+      width: 40px;
+      height: 40px;
+      border: 1px solid rgba(120, 168, 255, 0.28);
+      border-radius: 6px;
+      background: rgba(47, 111, 209, 0.09);
+      color: var(--accent-light);
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .cal-nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 9px;
+      margin-bottom: 20px;
+    }
+
+    .day-header {
+      padding: 6px 0 10px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .calendar-day {
+      position: relative;
+      display: grid;
+      aspect-ratio: 1;
+      min-height: 52px;
+      place-items: center;
+      border: 1px solid rgba(120, 168, 255, 0.22);
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .calendar-day:hover:not(:disabled) {
+      border-color: var(--accent-light);
+      background: rgba(47, 111, 209, 0.12);
+      color: var(--text);
+    }
+
+    .calendar-day.selected {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .calendar-day.disabled, .calendar-day.booked {
+      border-color: rgba(255, 99, 99, 0.22);
+      background: rgba(255, 99, 99, 0.08);
+      color: rgba(168, 176, 194, 0.42);
+      cursor: not-allowed;
+    }
+
+    .calendar-day.booked::after {
+      content: "";
+      position: absolute;
+      right: 7px;
+      bottom: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--danger);
+    }
+
+    .calendar-day.empty {
+      border: 0;
+      background: transparent;
+      cursor: default;
+    }
+
+    .calendar-confirm {
+      display: flex;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .calendar-confirm button {
+      flex: 1;
+    }
+
+    /* Sidebar */
+    .sidebar-panel {
+      position: sticky;
+      top: 92px;
+      align-self: start;
+    }
+
+    .booked-panel {
+      padding: 24px;
+    }
+
+    .booked-title {
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 24px;
+      letter-spacing: 1.5px;
+      margin-bottom: 4px;
+    }
+
+    .booked-subtitle {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .booked-list {
+      display: grid;
+      gap: 12px;
+      max-height: 68vh;
+      overflow-y: auto;
+    }
+
+    .booked-empty {
+      padding: 28px 12px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    .booked-item {
+      padding: 14px;
+      border: 1px solid rgba(68, 214, 155, 0.25);
+      border-radius: var(--radius);
+      background: rgba(68, 214, 155, 0.07);
+    }
+
+    .booked-item-name {
+      color: var(--success);
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .booked-item-date {
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .booked-item-time {
+      color: var(--accent-light);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .booked-item-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .booked-action-btn {
+      padding: 6px 8px;
+      border: 1px solid rgba(68, 214, 155, 0.3);
+      border-radius: 5px;
+      background: transparent;
+      color: var(--success);
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+    }
+
+    .booked-action-btn.delete {
+      border-color: rgba(255, 99, 99, 0.3);
+      color: var(--danger);
+    }
+
+    /* Details Modal */
+    .details-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(0, 0, 0, 0.74);
+    }
+
+    .details-modal.active {
+      display: flex;
+    }
+
+    .details-modal-card {
+      width: min(540px, 100%);
+      padding: 28px;
+    }
+
+    .details-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .details-modal-title {
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 34px;
+      letter-spacing: 1.4px;
+    }
+
+    .details-field-label {
+      color: var(--accent-light);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .details-field-value {
+      font-size: 14px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 1024px) {
+      .main-layout {
         grid-template-columns: 1fr;
       }
-      .sidebar {
+      .sidebar-panel {
         position: static;
       }
-      .property-grid {
+      .properties-grid {
         grid-template-columns: 1fr;
       }
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 640px) {
       .app-header {
         padding: 12px 16px;
       }
-      .workspace {
-        padding: 20px 14px 48px;
+      .main-layout {
+        padding: 24px 14px;
+      }
+      .card-meta-large, .card-actions, .selected-date-item {
+        grid-template-columns: 1fr;
       }
     }
   </style>
 </head>
 <body>
 
-  <!-- STEP 1: PIN REGISTRATION / LOGIN SCREEN -->
-  <section class="auth-screen" id="authScreen">
-    <div class="auth-card">
-      <div class="auth-header">
-        <div class="auth-icon" aria-hidden="true">🚚</div>
-        <h1 class="auth-title">2027 Food Truck Portal</h1>
-        <p class="auth-subtitle">Alturas Capital Partners • Colorado Springs</p>
+  <!-- STEP 1: SUPABASE PIN REGISTRATION / LOGIN -->
+  <div class="login-screen" id="loginScreen">
+    <section class="login-card">
+      <div class="login-header">
+        <div class="login-logo" aria-hidden="true">🚚</div>
+        <h1 class="login-title">Book Your 2027 Visits</h1>
+        <p class="login-subtitle">Alturas Capital Partners • Food Truck Portal</p>
       </div>
 
-      <div class="form-group">
-        <label class="form-label" for="truckDropdown">1. Select Your Food Truck</label>
-        <select class="input-control" id="truckDropdown">
+      <div class="login-section">
+        <label class="section-label" for="truckSelect">Step 1: Select Your Food Truck</label>
+        <select class="truck-select" id="truckSelect">
           <option value="">Loading food trucks...</option>
         </select>
       </div>
 
-      <!-- Case A: Truck has NO PIN yet -->
-      <div id="noPinSection" class="hidden">
-        <div class="pin-notice" id="noPinNotice">
-          No PIN registered for this food truck yet. Click below to create one.
-        </div>
-        <button type="button" class="btn-primary btn-success" id="showAddPinBtn">Add PIN</button>
+      <!-- Case A: No PIN registered yet -->
+      <div class="login-section hidden" id="noPinSection">
+        <div class="pin-notice" id="noPinNotice">No PIN registered yet.</div>
+        <button class="primary-action submit-btn" style="width:100%;" type="button" id="addPinBtn">Add PIN</button>
 
-        <div id="addPinForm" class="hidden" style="margin-top: 16px;">
-          <div class="form-group">
-            <label class="form-label" for="newPinInput">Create PIN (4–8 digits)</label>
-            <input type="password" inputmode="numeric" maxlength="8" class="input-control" id="newPinInput" placeholder="Enter new PIN" />
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="confirmPinInput">Confirm PIN</label>
-            <input type="password" inputmode="numeric" maxlength="8" class="input-control" id="confirmPinInput" placeholder="Re-enter PIN" />
-          </div>
-          <button type="button" class="btn-primary btn-success" id="savePinBtn">Save PIN &amp; Continue</button>
+        <div id="registerPinFields" class="hidden" style="margin-top: 14px;">
+          <label class="section-label" for="newPinInput">Create PIN (4–8 digits)</label>
+          <input type="password" inputmode="numeric" maxlength="8" class="password-input" id="newPinInput" placeholder="Enter new PIN" style="margin-bottom: 10px;" />
+          <input type="password" inputmode="numeric" maxlength="8" class="password-input" id="confirmPinInput" placeholder="Confirm new PIN" style="margin-bottom: 12px;" />
+          <button class="primary-action submit-btn" style="width:100%;" type="button" id="savePinBtn">Save PIN &amp; Continue</button>
         </div>
       </div>
 
-      <!-- Case B: Truck ALREADY has a PIN -->
-      <div id="loginPinSection" class="hidden">
-        <div class="form-group">
-          <label class="form-label" for="loginPinInput">2. Enter Your PIN</label>
-          <input type="password" inputmode="numeric" maxlength="8" class="input-control" id="loginPinInput" placeholder="••••" />
-        </div>
-        <button type="button" class="btn-primary" id="loginBtn">Login</button>
+      <!-- Case B: Truck already has a PIN -->
+      <div class="login-section hidden" id="hasPinSection">
+        <label class="section-label" for="loginPinInput">Step 2: Enter Your PIN</label>
+        <input type="password" inputmode="numeric" maxlength="8" class="password-input" id="loginPinInput" placeholder="Enter PIN" style="margin-bottom: 12px;" />
+        <button class="primary-action" style="width:100%;" type="button" id="loginBtn">Login</button>
       </div>
 
-      <div class="status-msg" id="authStatus" role="status" aria-live="polite"></div>
-    </div>
-  </section>
+      <div class="status-line" id="loginStatus" role="status" aria-live="polite"></div>
+    </section>
+  </div>
 
   <!-- HEADER -->
   <header class="app-header hidden" id="appHeader">
-    <div class="brand">
-      <img class="brand-logo" src="acp.png" alt="ACP" onerror="this.style.display='none'" />
-      <div>
-        <div class="brand-title">Alturas Capital Partners</div>
-        <div class="brand-sub">2027 Food Truck Scheduling</div>
-      </div>
-    </div>
-
-    <div class="header-right">
-      <span class="quota-pill" id="quotaBadge">4 of 4 left in 2027</span>
-      <span class="vendor-badge" id="headerTruckName">-</span>
-      <button type="button" class="btn-ghost" id="refreshBtn">Refresh</button>
-      <button type="button" class="btn-ghost" id="themeBtn">Theme</button>
-      <button type="button" class="btn-ghost" id="logoutBtn">Logout</button>
+    <a class="logo" href="#" id="logoHomeLink">
+      <span class="logo-badge" aria-hidden="true">
+        <img class="logo-image" src="acp.png" alt="ACP" onerror="this.style.display='none'" />
+      </span>
+      <span>
+        <span class="logo-main">ALTURAS CAPITAL PARTNERS</span>
+        <span class="logo-sub">2027 Food Truck Vendor Portal</span>
+      </span>
+    </a>
+    <div class="header-controls">
+      <span class="quota-badge" id="quotaBadge">4 of 4 left in 2027</span>
+      <span class="vendor-name" id="vendorName">-</span>
+      <button class="plain-btn" type="button" id="refreshBtn">Refresh</button>
+      <button class="plain-btn" type="button" id="themeToggle">Theme</button>
+      <button class="plain-btn" type="button" id="logoutBtn">Logout</button>
     </div>
   </header>
 
-  <!-- STEP 2: MAIN BOOKING WORKSPACE -->
-  <main class="workspace hidden" id="workspace">
+  <!-- MAIN WORKSPACE -->
+  <main class="main-layout hidden" id="mainLayout">
     <div>
-      <div class="hero-banner">
-        <div class="hero-eyebrow">2027 Vendor Schedule</div>
-        <h1>Book Your 2027 Visits</h1>
-        <p>Select a property below to view open 2027 dates. Each food truck may book up to <strong>4 visits per year</strong> across all properties. Wednesdays and weekends are closed.</p>
-      </div>
+      <section class="hero">
+        <div class="hero-eyebrow">2027 Vendor Scheduling</div>
+        <h1>Food Truck <span>Booking System</span></h1>
+        <p class="hero-sub">Get in front of hungry tenants across our 2027 Colorado Springs office locations. Each truck may book up to <strong>4 visits per year</strong> across all properties. Wednesdays and weekends are closed.</p>
 
-      <!-- 3 Active 2027 Properties -->
-      <div class="property-grid" id="propertyGrid"></div>
+        <div class="view-toggle" id="browseToggleWrap">
+          <button class="toggle-btn active" type="button" id="carouselBrowseBtn">Carousel View</button>
+          <button class="toggle-btn" type="button" id="gridBrowseBtn">Grid View</button>
+        </div>
+      </section>
 
-      <!-- Available Dates List Card -->
-      <section class="panel-card">
-        <div class="panel-header">
+      <!-- LANDING VIEW 1: PROPERTY CAROUSEL (3 PROPERTIES) -->
+      <section id="carouselView">
+        <div class="carousel-wrapper">
+          <article class="property-card-large">
+            <div class="card-image-large" id="carouselVisual">
+              <img class="property-photo" id="carouselPhoto" alt="" />
+              <div class="property-mark" id="carouselMark">NC</div>
+              <div class="image-controls hidden" id="propertyImageControls">
+                <button class="image-control-btn" type="button" id="prevImageBtn">‹</button>
+                <span class="image-counter" id="propertyImageCounter">1 / 4</span>
+                <button class="image-control-btn" type="button" id="nextImageBtn">›</button>
+              </div>
+            </div>
+
+            <div class="card-content-large">
+              <h2 class="card-name-large" id="carouselName">Northcreek</h2>
+              <p class="card-address-large" id="carouselAddress">-</p>
+
+              <div class="card-meta-large">
+                <div>
+                  <div class="meta-value" id="carouselEmployees">500</div>
+                  <div class="meta-label">Tenants</div>
+                </div>
+                <div>
+                  <div class="meta-value" id="carouselFreq">1</div>
+                  <div class="meta-label" id="carouselFreqLabel">Visit/Week</div>
+                </div>
+                <div>
+                  <div class="meta-value" id="carouselBooked">0</div>
+                  <div class="meta-label">2027 Booked</div>
+                </div>
+              </div>
+
+              <div class="rule-banner" id="carouselRuleBanner">1 Food Truck Allowed Per Week • Closed Wednesdays</div>
+
+              <div class="card-actions">
+                <button class="btn btn-primary" type="button" id="bookCurrentBtn">Book Your Visit</button>
+                <button class="btn btn-secondary" type="button" id="detailsCurrentBtn">View Details</button>
+              </div>
+            </div>
+          </article>
+
+          <div class="carousel-controls">
+            <button class="icon-btn" type="button" id="prevPropertyBtn" aria-label="Previous property">‹</button>
+            <button class="icon-btn" type="button" id="nextPropertyBtn" aria-label="Next property">›</button>
+          </div>
+          <div class="carousel-indicator" id="carouselIndicator"></div>
+        </div>
+      </section>
+
+      <!-- LANDING VIEW 2: PROPERTY GRID (3 PROPERTIES) -->
+      <section id="gridView" class="hidden">
+        <div class="properties-grid" id="propertiesGrid"></div>
+      </section>
+
+      <!-- BOOKING SCREEN (EXPANDABLE MONTH LIST DEFAULT + CALENDAR VIEW OPTION) -->
+      <section id="bookingDetailView" class="hidden">
+        <button class="detail-back-btn" type="button" id="backToBrowseBtn">← Back to Browse Properties</button>
+
+        <div class="detail-card">
           <div>
-            <h2 class="panel-title" id="selectedPropTitle">Northcreek</h2>
-            <p class="panel-note" id="selectedPropNote">1 food truck visit allowed per week • Park at the star-marked location.</p>
+            <h2 class="detail-name" id="detailName">Northcreek</h2>
+            <p class="detail-address" id="detailAddress">-</p>
           </div>
-
-          <div class="filter-bar">
-            <label for="monthFilter" class="form-label" style="margin:0;">Month:</label>
-            <select class="filter-select" id="monthFilter">
-              <option value="all">All 2027 Months</option>
-              <option value="0">January 2027</option>
-              <option value="1">February 2027</option>
-              <option value="2">March 2027</option>
-              <option value="3">April 2027</option>
-              <option value="4">May 2027</option>
-              <option value="5">June 2027</option>
-              <option value="6">July 2027</option>
-              <option value="7">August 2027</option>
-              <option value="8">September 2027</option>
-              <option value="9">October 2027</option>
-              <option value="10">November 2027</option>
-              <option value="11">December 2027</option>
-            </select>
-          </div>
+          <span class="card-cadence-tag" id="detailCadenceTag">1 Visit / Week</span>
         </div>
 
-        <!-- Single Shift Window -->
-        <div class="shift-bar">
-          <div class="shift-controls">
-            <label for="startTimeSelect">Shift Hours:</label>
-            <select class="time-select" id="startTimeSelect"></select>
-            <span>to</span>
-            <select class="time-select" id="endTimeSelect"></select>
+        <div class="booking-panel">
+          <div class="booking-panel-header">
+            <div>
+              <h3 class="booking-panel-title">Select 2027 Dates</h3>
+              <p style="color: var(--muted); font-size: 13px; margin-top: 3px;">Click a month bar to expand available dates. Wednesdays and weekends are closed.</p>
+            </div>
+
+            <div class="mode-toggle" role="group" aria-label="Date picker layout">
+              <button type="button" class="toggle-btn active" id="listModeBtn">List View</button>
+              <button type="button" class="toggle-btn" id="calendarModeBtn">Calendar View</button>
+            </div>
           </div>
-          <span style="font-size: 12px; color: var(--muted);">Applies to all selected dates below</span>
+
+          <!-- Selected Dates & Times Editor -->
+          <div class="selected-dates-section hidden" id="selectedDatesSection">
+            <div class="selected-dates-label">Selected Dates &amp; Times</div>
+            <div class="selected-dates-list" id="selectedDatesList"></div>
+          </div>
+
+          <!-- DEFAULT: Expandable Month-by-Month List View -->
+          <div id="listViewContainer">
+            <div class="month-accordion-list" id="monthAccordionList"></div>
+          </div>
+
+          <!-- OPTIONAL: Calendar View (2027 and beyond) -->
+          <div id="calendarViewContainer" class="hidden">
+            <div class="calendar-header">
+              <button class="cal-nav-btn" type="button" id="prevMonthBtn" aria-label="Previous month">‹</button>
+              <div class="calendar-month" id="calendarMonth">January 2027</div>
+              <button class="cal-nav-btn" type="button" id="nextMonthBtn" aria-label="Next month">›</button>
+            </div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+          </div>
+
+          <div class="status-line" id="bookingStatus" role="status" aria-live="polite"></div>
+
+          <div class="calendar-confirm">
+            <button class="btn btn-secondary" type="button" id="cancelBookingBtn">Cancel</button>
+            <button class="submit-btn" type="button" id="submitBtn" disabled>Submit Booking</button>
+          </div>
         </div>
-
-        <!-- Scrollable List of Available Dates -->
-        <div class="dates-list" id="availableDatesList"></div>
-
-        <div class="submit-footer">
-          <div class="selection-summary" id="selectionSummary">Select one or more open dates above.</div>
-          <button type="button" class="btn-primary btn-success" id="submitBookingBtn" disabled>Confirm Booking</button>
-        </div>
-
-        <div class="status-msg" id="bookingStatus" role="status" aria-live="polite"></div>
       </section>
     </div>
 
-    <!-- SIDEBAR: TRUCK'S 2027 BOOKINGS -->
-    <aside class="sidebar">
-      <div class="panel-card">
-        <h2 class="sidebar-title">Your 2027 Bookings</h2>
-        <p class="sidebar-sub" id="sidebarQuotaText">0 of 4 annual slots used</p>
-        <div class="booking-list" id="myBookingsList"></div>
-      </div>
+    <!-- SIDEBAR: YOUR BOOKED DATES -->
+    <aside class="sidebar-panel">
+      <section class="booked-panel">
+        <h2 class="booked-title">Your Booked Dates</h2>
+        <span class="booked-subtitle" id="bookedSubtitle">2027 Schedule</span>
+        <div class="booked-list" id="bookedList"></div>
+      </section>
     </aside>
   </main>
+
+  <!-- PROPERTY DETAILS MODAL -->
+  <div class="details-modal" id="detailsModal" role="dialog" aria-modal="true" aria-labelledby="detailsModalTitle">
+    <section class="details-modal-card">
+      <div class="details-modal-header">
+        <h2 class="details-modal-title" id="detailsModalTitle">Property Details</h2>
+        <button class="plain-btn" type="button" id="detailsCloseBtn">Close</button>
+      </div>
+      <div>
+        <div class="details-field-label">Description &amp; Parking</div>
+        <div class="details-field-value" id="detailsModalDescription">-</div>
+        <div class="details-field-label">Building Address</div>
+        <div class="details-field-value" id="detailsModalAddress">-</div>
+      </div>
+    </section>
+  </div>
 
   <script>
     (() => {
       "use strict";
 
       // ==========================================
-      // SUPABASE CONFIGURATION
+      // SUPABASE CONNECTION
       // ==========================================
       const SUPABASE_URL = "https://xgnhzvjacultlyvioifw.supabase.co";
-      const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_CpkdMtm0owtLurU3Rr5KJw_vB1e7MtN";
-      const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+      const SUPABASE_KEY = "sb_publishable_CpkdMtm0owtLurU3Rr5KJw_vB1e7MtN";
+      const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-      const BOOKING_YEAR = 2027;
-      const THEME_KEY = "acp-2027-theme";
+      const THEME_STORAGE_KEY = "acp-theme-preference";
 
-      // Active 2027 Properties (Space Center & Newport removed)
+      // 3 Active Properties for 2027+ (Space Center & Newport removed)
       const PROPERTIES = [
         {
           id: "northcreek",
           name: "Northcreek",
+          mark: "NC",
           cadence: "weekly",
-          cadenceLabel: "1 Visit / Week",
-          tenants: "500 Tenants",
-          address: "5725 Mark Dabling Blvd, Colorado Springs, CO 80919",
-          note: "1 food truck visit allowed per week • Park at the star-marked location near the main entrance."
+          freqLabel: "Visit/Week",
+          cadenceTag: "1 Visit / Week",
+          ruleText: "1 Food Truck Allowed Per Week • Closed Wednesdays",
+          employees: 500,
+          gradient: "linear-gradient(135deg, #1c4f8f, #12314f)",
+          images: [
+            "property-images/northcreek-1.jpg",
+            "property-images/northcreek-2.jpg",
+            "property-images/northcreek-3.jpg",
+            "property-images/northcreek-4.jpg"
+          ],
+          description: "🌟 Northcreek is our most popular property and a favorite stop for food trucks and guests alike! With high visibility and a steady flow of tenants and visitors, this location always draws a great crowd.\n\n📍 Address: 5725 Mark Dabling Blvd, Colorado Springs, CO 80919 (Located just off I-25)\n\n🚚 Parking Instructions: Food trucks must park at the star-marked location on the map to ensure smooth traffic flow and easy access for customers.",
+          address: "5725 Mark Dabling Blvd, Colorado Springs, CO 80919"
         },
         {
           id: "garden-gateway",
           name: "Garden Gateway",
+          mark: "GG",
           cadence: "monthly",
-          cadenceLabel: "1 Visit / Month",
-          tenants: "150 Tenants",
-          address: "1365 Garden of the Gods Rd, Colorado Springs, CO 80907",
-          note: "1 food truck visit allowed per month • Park at the star-marked location at 1365 Garden of the Gods Rd."
+          freqLabel: "Visit/Month",
+          cadenceTag: "1 Visit / Month",
+          ruleText: "1 Food Truck Allowed Per Month • Closed Wednesdays",
+          employees: 150,
+          gradient: "linear-gradient(135deg, #2f745d, #173f38)",
+          images: [
+            "property-images/garden-gateway-1.jpg",
+            "property-images/garden-gateway-2.jpg",
+            "property-images/garden-gateway-3.jpg",
+            "property-images/garden-gateway-4.jpg"
+          ],
+          description: "🏢 Garden Gateway is a dynamic office complex consisting of three buildings: 1365, 1355, and 1375 Garden of the Gods Rd, Colorado Springs, CO 80907.\n\n📍 Address (all buildings): 1365 Garden of the Gods Rd, Colorado Springs, CO 80907\n\n🚚 Parking Instructions: Food trucks must park at the star-marked location at 1365 Garden of the Gods Rd, which serves as the designated access point for the complex.",
+          address: "1365 Garden of the Gods Rd, Colorado Springs, CO 80907"
         },
         {
           id: "presidio",
           name: "Presidio",
+          mark: "PR",
           cadence: "monthly",
-          cadenceLabel: "1 Visit / Month",
-          tenants: "150 Tenants",
-          address: "1155 Kelly Johnson Blvd, Colorado Springs, CO 80920",
-          note: "1 food truck visit allowed per month • Park at the star-marked location on the map."
+          freqLabel: "Visit/Month",
+          cadenceTag: "1 Visit / Month",
+          ruleText: "1 Food Truck Allowed Per Month • Closed Wednesdays",
+          employees: 150,
+          gradient: "linear-gradient(135deg, #7b5948, #362922)",
+          images: [
+            "property-images/presidio-1.jpg",
+            "property-images/presidio-2.jpg",
+            "property-images/presidio-3.jpg",
+            "property-images/presidio-4.jpg"
+          ],
+          description: "🏢 Presidio is a busy office building with a steady flow of employees and visitors throughout the week, providing excellent exposure for food trucks looking to reach a professional lunch crowd.\n\n📍 Address: 1155 Kelly Johnson Blvd, Colorado Springs, CO 80920\n\n🚚 Parking Instructions: Food trucks must park at the star-marked location on the map to ensure smooth traffic flow and convenient access for employees.",
+          address: "1155 Kelly Johnson Blvd, Colorado Springs, CO 80920"
         }
       ];
 
-      const TIME_OPTIONS = Array.from({ length: 23 }, (_, i) => {
-        const mins = 8 * 60 + i * 30;
-        const h24 = Math.floor(mins / 60);
-        const m = mins % 60;
-        const ampm = h24 >= 12 ? "PM" : "AM";
-        const h12 = h24 % 12 || 12;
-        return `${h12}:${String(m).padStart(2, "0")} ${ampm}`;
+      // Start at January 2027 (or today if already past Jan 2027) and allow 24 months forward (2027-2028+)
+      const NOW = new Date();
+      const MIN_DATE = NOW > new Date(2027, 0, 1)
+        ? new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate())
+        : new Date(2027, 0, 1);
+      const MIN_MONTH = new Date(MIN_DATE.getFullYear(), MIN_DATE.getMonth(), 1);
+      const TOTAL_MONTHS_AHEAD = 24;
+      const MAX_MONTH = new Date(MIN_MONTH.getFullYear(), MIN_MONTH.getMonth() + TOTAL_MONTHS_AHEAD - 1, 1);
+
+      const TIME_OPTIONS = Array.from({ length: 23 }, (_, index) => {
+        const totalMinutes = 8 * 60 + index * 30;
+        const hours24 = Math.floor(totalMinutes / 60);
+        const minutes = totalMinutes % 60;
+        const meridiem = hours24 >= 12 ? "PM" : "AM";
+        const hours12 = hours24 % 12 || 12;
+        return `${hours12}:${String(minutes).padStart(2, "0")} ${meridiem}`;
       });
 
       const state = {
         trucks: [],
-        currentTruck: null,
-        activeProperty: PROPERTIES[0],
-        monthFilter: "all",
-        allBookings2027: [],
-        selectedDates: new Set(),
-        editingBookingId: null
+        currentUser: null,
+        carouselIndex: 0,
+        imageIndexByProp: {},
+        browseView: "carousel", // "carousel" (default landing) or "grid"
+        inBookingDetail: false,
+        pickerMode: "list", // "list" (default inside booking) or "calendar"
+        expandedMonths: new Set([monthKey(MIN_MONTH)]),
+        currentCalendarMonth: new Date(MIN_MONTH),
+        bookings: [],
+        selectedDates: {},
+        editingBookingId: null,
+        editingDraft: null
       };
 
       const $ = (id) => document.getElementById(id);
@@ -931,71 +1573,58 @@
 
       async function init() {
         initTheme();
-        populateTimeDropdowns();
         bindEvents();
         await loadTrucks();
       }
 
-      // ==========================================
-      // THEME & HELPERS
-      // ==========================================
       function initTheme() {
-        const saved = localStorage.getItem(THEME_KEY);
+        const saved = localStorage.getItem(THEME_STORAGE_KEY);
         if (saved === "light") document.documentElement.classList.add("light-mode");
       }
 
       function toggleTheme() {
         const isLight = document.documentElement.classList.toggle("light-mode");
-        localStorage.setItem(THEME_KEY, isLight ? "light" : "dark");
-      }
-
-      function populateTimeDropdowns() {
-        const startSel = $("startTimeSelect");
-        const endSel = $("endTimeSelect");
-        TIME_OPTIONS.forEach((t) => {
-          startSel.add(new Option(t, t, false, t === "11:00 AM"));
-          endSel.add(new Option(t, t, false, t === "2:00 PM"));
-        });
+        localStorage.setItem(THEME_STORAGE_KEY, isLight ? "light" : "dark");
       }
 
       // ==========================================
-      // AUTH & PIN REGISTRATION
+      // 1. SUPABASE PIN AUTH
       // ==========================================
       async function loadTrucks() {
-        const dropdown = $("truckDropdown");
+        const select = $("truckSelect");
         const { data, error } = await db.rpc("get_food_trucks_public");
 
         if (error) {
-          setAuthStatus("Could not load food trucks from Supabase: " + error.message, "error");
-          dropdown.innerHTML = '<option value="">Error loading trucks</option>';
+          setLoginStatus("Error loading food trucks: " + error.message, "error");
+          select.innerHTML = '<option value="">Unable to load trucks</option>';
           return;
         }
 
         state.trucks = data || [];
-        dropdown.innerHTML = '<option value="">-- Choose your food truck --</option>';
-        state.trucks.forEach((truck) => {
-          const opt = new Option(truck.name, String(truck.id));
-          dropdown.add(opt);
+        select.innerHTML = '<option value="">Choose your food truck</option>';
+        state.trucks.forEach((t) => {
+          select.add(new Option(t.name, String(t.id)));
         });
       }
 
-      function handleTruckSelect() {
-        const id = Number($("truckDropdown").value);
+      function onTruckChange() {
+        const id = Number($("truckSelect").value);
         const truck = state.trucks.find((t) => t.id === id) || null;
-        state.currentTruck = truck;
+        state.currentUser = truck;
 
         $("noPinSection").classList.add("hidden");
-        $("addPinForm").classList.add("hidden");
-        $("loginPinSection").classList.add("hidden");
+        $("registerPinFields").classList.add("hidden");
+        $("addPinBtn").classList.remove("hidden");
+        $("hasPinSection").classList.add("hidden");
         $("newPinInput").value = "";
         $("confirmPinInput").value = "";
         $("loginPinInput").value = "";
-        setAuthStatus("");
+        setLoginStatus("");
 
         if (!truck) return;
 
         if (truck.has_pin) {
-          $("loginPinSection").classList.remove("hidden");
+          $("hasPinSection").classList.remove("hidden");
           $("loginPinInput").focus();
         } else {
           $("noPinNotice").textContent = `${truck.name} does not have a PIN yet. Click below to register one.`;
@@ -1003,65 +1632,64 @@
         }
       }
 
-      async function handleSavePin() {
-        if (!state.currentTruck) return;
+      async function saveNewPin() {
+        if (!state.currentUser) return;
         const pin = $("newPinInput").value.trim();
-        const confirmPin = $("confirmPinInput").value.trim();
+        const confirm = $("confirmPinInput").value.trim();
 
         if (!/^\d{4,8}$/.test(pin)) {
-          setAuthStatus("PIN must be 4 to 8 numbers.", "error");
+          setLoginStatus("PIN must be 4 to 8 digits.", "error");
           return;
         }
-        if (pin !== confirmPin) {
-          setAuthStatus("PINs do not match.", "error");
+        if (pin !== confirm) {
+          setLoginStatus("PINs do not match.", "error");
           return;
         }
 
         $("savePinBtn").disabled = true;
-        setAuthStatus("Registering PIN...");
+        setLoginStatus("Saving PIN...");
 
         const { data, error } = await db.rpc("register_truck_pin", {
-          p_truck_id: state.currentTruck.id,
+          p_truck_id: state.currentUser.id,
           p_pin: pin
         });
 
         $("savePinBtn").disabled = false;
 
         if (error || !data) {
-          setAuthStatus(error?.message || "Could not register PIN (it may already be set).", "error");
+          setLoginStatus(error?.message || "Could not register PIN.", "error");
           return;
         }
 
-        state.currentTruck.has_pin = true;
+        state.currentUser.has_pin = true;
         await enterPortal();
       }
 
-      async function handleLogin() {
-        if (!state.currentTruck) return;
+      async function verifyLoginPin() {
+        if (!state.currentUser) return;
         const pin = $("loginPinInput").value.trim();
 
         if (!pin) {
-          setAuthStatus("Please enter your PIN.", "error");
+          setLoginStatus("Enter your PIN to continue.", "error");
           return;
         }
 
         $("loginBtn").disabled = true;
-        setAuthStatus("Verifying PIN...");
+        setLoginStatus("Verifying PIN...");
 
-        const { data: isValid, error } = await db.rpc("verify_truck_pin", {
-          p_truck_id: state.currentTruck.id,
+        const { data: valid, error } = await db.rpc("verify_truck_pin", {
+          p_truck_id: state.currentUser.id,
           p_pin: pin
         });
 
         $("loginBtn").disabled = false;
 
         if (error) {
-          setAuthStatus("Verification error: " + error.message, "error");
+          setLoginStatus("Login failed: " + error.message, "error");
           return;
         }
-
-        if (!isValid) {
-          setAuthStatus("Incorrect PIN. Please try again.", "error");
+        if (!valid) {
+          setLoginStatus("Incorrect PIN. Try again.", "error");
           $("loginPinInput").select();
           return;
         }
@@ -1070,307 +1698,529 @@
       }
 
       async function enterPortal() {
-        $("authScreen").classList.add("hidden");
+        $("loginScreen").classList.add("hidden");
         $("appHeader").classList.remove("hidden");
-        $("workspace").classList.remove("hidden");
-        $("headerTruckName").textContent = state.currentTruck.name;
+        $("mainLayout").classList.remove("hidden");
+        $("vendorName").textContent = state.currentUser.name;
 
-        await loadBookings2027();
+        state.inBookingDetail = false;
+        await loadBookings();
         renderAll();
       }
 
       function logout() {
-        state.currentTruck = null;
-        state.selectedDates.clear();
+        state.currentUser = null;
+        state.selectedDates = {};
         state.editingBookingId = null;
-
-        $("workspace").classList.add("hidden");
+        state.inBookingDetail = false;
+        $("mainLayout").classList.add("hidden");
         $("appHeader").classList.add("hidden");
-        $("authScreen").classList.remove("hidden");
-        $("truckDropdown").value = "";
-        handleTruckSelect();
+        $("loginScreen").classList.remove("hidden");
+        $("truckSelect").value = "";
+        onTruckChange();
       }
 
       // ==========================================
-      // SUPABASE BOOKINGS DATA
+      // 2. LOAD & VALIDATE BOOKINGS (2027+)
       // ==========================================
-      async function loadBookings2027() {
+      async function loadBookings() {
         const { data, error } = await db
           .from("bookings")
           .select("id, truck_id, truck_name, property_name, booking_date, start_time, end_time, status, is_exception")
-          .gte("booking_date", `${BOOKING_YEAR}-01-01`)
-          .lte("booking_date", `${BOOKING_YEAR}-12-31`)
+          .gte("booking_date", toDateKey(MIN_DATE))
           .neq("status", "canceled")
           .order("booking_date", { ascending: true });
 
         if (error) {
-          setBookingStatus("Error loading 2027 bookings: " + error.message, "error");
+          setBookingStatus("Failed to load schedule: " + error.message, "error");
           return;
         }
-
-        state.allBookings2027 = data || [];
+        state.bookings = data || [];
       }
 
-      // ==========================================
-      // BUSINESS RULES & DATE GENERATION
-      // ==========================================
-      function getTruckAnnualQuota() {
-        return Number(state.currentTruck?.annual_quota) || 4;
+      function getActiveProperty() {
+        return PROPERTIES[state.carouselIndex] || PROPERTIES[0];
       }
 
-      function getTruckStandardBookings2027() {
-        return state.allBookings2027.filter(
+      function getAnnualQuota() {
+        return Number(state.currentUser?.annual_quota) || 4;
+      }
+
+      function getTruckBookingsForYear(year) {
+        return state.bookings.filter(
           (b) =>
-            (b.truck_id === state.currentTruck.id ||
-              b.truck_name?.toLowerCase() === state.currentTruck.name.toLowerCase()) &&
-            !b.is_exception
+            (b.truck_id === state.currentUser.id ||
+              b.truck_name?.toLowerCase() === state.currentUser.name.toLowerCase()) &&
+            b.booking_date.startsWith(String(year))
         );
       }
 
-      function getTruckAllBookings2027() {
-        return state.allBookings2027.filter(
-          (b) =>
-            b.truck_id === state.currentTruck.id ||
-            b.truck_name?.toLowerCase() === state.currentTruck.name.toLowerCase()
-        );
+      function getStandardCountForYear(year) {
+        const saved = getTruckBookingsForYear(year).filter((b) => !b.is_exception).length;
+        const pending = Object.keys(state.selectedDates).filter((d) => d.startsWith(String(year))).length;
+        return saved + pending;
       }
 
-      function getRemainingAnnualSlots() {
-        return Math.max(0, getTruckAnnualQuota() - getTruckStandardBookings2027().length);
-      }
-
-      function getIsoWeekKey(dateStr) {
-        const [y, m, d] = dateStr.split("-").map(Number);
-        const dt = new Date(Date.UTC(y, m - 1, d));
-        const dayNum = dt.getUTCDay() || 7;
-        dt.setUTCDate(dt.getUTCDate() + 4 - dayNum);
-        const yearStart = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
-        const weekNo = Math.ceil(((dt - yearStart) / 86400000 + 1) / 7);
-        return `${dt.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
-      }
-
-      function getMonthKey(dateStr) {
-        return dateStr.slice(0, 7); // "2027-01"
-      }
-
-      function isPropertySlotTaken(property, dateStr) {
-        const propBookings = state.allBookings2027.filter(
+      function isDateUnavailable(property, dateStr) {
+        const propBookings = state.bookings.filter(
           (b) => b.property_name.toLowerCase() === property.name.toLowerCase() && !b.is_exception
         );
 
         if (property.cadence === "weekly") {
-          const targetWeek = getIsoWeekKey(dateStr);
-          return propBookings.some((b) => getIsoWeekKey(b.booking_date) === targetWeek);
+          const targetWeek = weekKey(dateStr);
+          return propBookings.some((b) => weekKey(b.booking_date) === targetWeek);
         }
 
-        // Monthly (Garden Gateway & Presidio)
-        const targetMonth = getMonthKey(dateStr);
-        return propBookings.some((b) => getMonthKey(b.booking_date) === targetMonth);
+        const targetMonth = monthKey(dateStr);
+        return propBookings.some((b) => monthKey(b.booking_date) === targetMonth);
       }
 
-      function getAvailableDatesForProperty(property, monthFilter) {
-        const results = [];
-        const startMonth = monthFilter === "all" ? 0 : Number(monthFilter);
-        const endMonth = monthFilter === "all" ? 11 : Number(monthFilter);
+      function getSelectionLockReason(property, dateStr) {
+        if (state.selectedDates[dateStr]) return "";
 
-        for (let m = startMonth; m <= endMonth; m++) {
-          const daysInMonth = new Date(BOOKING_YEAR, m + 1, 0).getDate();
-          for (let d = 1; d <= daysInMonth; d++) {
-            const dt = new Date(BOOKING_YEAR, m, d);
-            const dow = dt.getDay();
+        const year = Number(dateStr.slice(0, 4));
+        if (getStandardCountForYear(year) >= getAnnualQuota()) {
+          return `${getAnnualQuota()}/yr limit reached`;
+        }
 
-            // Block weekends (0 = Sun, 6 = Sat) AND Wednesdays (3 = Wed)
-            if (dow === 0 || dow === 6 || dow === 3) continue;
-
-            const dateStr = `${BOOKING_YEAR}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-
-            // Skip dates whose week (Northcreek) or month (Garden Gateway / Presidio) is already booked
-            if (isPropertySlotTaken(property, dateStr)) continue;
-
-            results.push({
-              dateStr,
-              formatted: dt.toLocaleDateString("en-US", {
-                weekday: "long",
-                month: "long",
-                day: "numeric",
-                year: "numeric"
-              })
-            });
+        const selectedKeys = Object.keys(state.selectedDates);
+        if (property.cadence === "weekly") {
+          const targetWeek = weekKey(dateStr);
+          if (selectedKeys.some((d) => weekKey(d) === targetWeek)) {
+            return "1/week limit";
+          }
+        } else {
+          const targetMonth = monthKey(dateStr);
+          if (selectedKeys.some((d) => monthKey(d) === targetMonth)) {
+            return "1/month limit";
           }
         }
-        return results;
+        return "";
+      }
+
+      function toggleDateSelection(dateStr) {
+        if (state.selectedDates[dateStr]) {
+          delete state.selectedDates[dateStr];
+          setBookingStatus("");
+          renderBookingDetail();
+          return;
+        }
+
+        const lockReason = getSelectionLockReason(getActiveProperty(), dateStr);
+        if (lockReason) {
+          setBookingStatus(`Cannot select ${formatLongDate(dateStr)}: ${lockReason}.`, "error");
+          return;
+        }
+
+        state.selectedDates[dateStr] = {
+          startTime: "11:00 AM",
+          endTime: "2:00 PM"
+        };
+        setBookingStatus("");
+        renderBookingDetail();
       }
 
       // ==========================================
-      // RENDERING
+      // 3. RENDER LANDING CAROUSEL, GRID & BOOKING
       // ==========================================
       function renderAll() {
-        renderQuotaHeader();
-        renderPropertyTabs();
-        renderAvailableDates();
-        renderSidebarBookings();
+        renderQuotaBadge();
+        renderBookedSidebar();
+
+        if (state.inBookingDetail) {
+          $("carouselView").classList.add("hidden");
+          $("gridView").classList.add("hidden");
+          $("browseToggleWrap").classList.add("hidden");
+          $("bookingDetailView").classList.remove("hidden");
+          renderBookingDetail();
+        } else {
+          $("bookingDetailView").classList.add("hidden");
+          $("browseToggleWrap").classList.remove("hidden");
+          if (state.browseView === "carousel") {
+            $("carouselView").classList.remove("hidden");
+            $("gridView").classList.add("hidden");
+            renderCarousel();
+          } else {
+            $("carouselView").classList.add("hidden");
+            $("gridView").classList.remove("hidden");
+            renderGrid();
+          }
+        }
       }
 
-      function renderQuotaHeader() {
-        const quota = getTruckAnnualQuota();
-        const used = getTruckStandardBookings2027().length;
+      function renderQuotaBadge() {
+        const year = state.currentCalendarMonth.getFullYear();
+        const quota = getAnnualQuota();
+        const used = getTruckBookingsForYear(year).filter((b) => !b.is_exception).length;
         const left = Math.max(0, quota - used);
         const badge = $("quotaBadge");
 
-        badge.textContent = `${left} of ${quota} visits left in 2027`;
+        badge.textContent = `${left} of ${quota} left in ${year}`;
         badge.classList.toggle("full", left === 0);
-        $("sidebarQuotaText").textContent = `${used} of ${quota} standard 2027 slots used`;
       }
 
-      function renderPropertyTabs() {
-        const grid = $("propertyGrid");
+      function renderCarousel() {
+        const prop = getActiveProperty();
+        const bookedCount = state.bookings.filter(
+          (b) => b.property_name.toLowerCase() === prop.name.toLowerCase()
+        ).length;
+
+        $("carouselName").textContent = prop.name;
+        $("carouselAddress").textContent = prop.address;
+        $("carouselEmployees").textContent = prop.employees.toLocaleString("en-US");
+        $("carouselFreq").textContent = "1";
+        $("carouselFreqLabel").textContent = prop.freqLabel;
+        $("carouselBooked").textContent = String(bookedCount);
+        $("carouselRuleBanner").textContent = prop.ruleText;
+        $("carouselMark").textContent = prop.mark;
+        $("carouselVisual").style.setProperty("--property-gradient", prop.gradient);
+
+        // Photo handling
+        const imgs = prop.images || [];
+        const idx = state.imageIndexByProp[prop.id] || 0;
+        const photo = $("carouselPhoto");
+        const visual = $("carouselVisual");
+        const controls = $("propertyImageControls");
+
+        if (imgs.length) {
+          photo.onload = () => visual.classList.add("has-photo");
+          photo.onerror = () => visual.classList.remove("has-photo");
+          photo.src = imgs[idx % imgs.length];
+          controls.classList.toggle("hidden", imgs.length <= 1);
+          $("propertyImageCounter").textContent = `${(idx % imgs.length) + 1} / ${imgs.length}`;
+        } else {
+          visual.classList.remove("has-photo");
+          controls.classList.add("hidden");
+        }
+
+        // Indicator dots
+        const dots = $("carouselIndicator");
+        dots.innerHTML = "";
+        PROPERTIES.forEach((p, i) => {
+          const dot = document.createElement("button");
+          dot.type = "button";
+          dot.className = `indicator-dot${i === state.carouselIndex ? " active" : ""}`;
+          dot.setAttribute("aria-label", `Show ${p.name}`);
+          dot.addEventListener("click", () => {
+            state.carouselIndex = i;
+            renderCarousel();
+          });
+          dots.appendChild(dot);
+        });
+      }
+
+      function renderGrid() {
+        const grid = $("propertiesGrid");
         grid.innerHTML = "";
 
-        PROPERTIES.forEach((prop) => {
-          const propBookedCount = state.allBookings2027.filter(
-            (b) => b.property_name.toLowerCase() === prop.name.toLowerCase()
-          ).length;
+        PROPERTIES.forEach((prop, index) => {
+          const card = document.createElement("article");
+          card.className = "property-card";
+          card.addEventListener("click", () => openPropertyBooking(index));
 
-          const card = document.createElement("button");
-          card.type = "button";
-          card.className = `property-tab${prop.id === state.activeProperty.id ? " active" : ""}`;
-          card.innerHTML = `
-            <div class="prop-top">
-              <span class="prop-name">${prop.name}</span>
-              <span class="prop-cadence">${prop.cadenceLabel}</span>
-            </div>
-            <div class="prop-address">${prop.address}</div>
-            <div class="prop-meta">
-              <span>${prop.tenants}</span>
-              <strong>${propBookedCount} booked in 2027</strong>
-            </div>
+          const imgWrap = document.createElement("div");
+          imgWrap.className = "card-image";
+          imgWrap.style.setProperty("--property-gradient", prop.gradient);
+
+          const img = document.createElement("img");
+          img.className = "property-photo";
+          img.alt = prop.name;
+          img.onload = () => imgWrap.classList.add("has-photo");
+          img.onerror = () => imgWrap.classList.remove("has-photo");
+          if (prop.images?.[0]) img.src = prop.images[0];
+
+          const mark = document.createElement("div");
+          mark.className = "property-mark";
+          mark.textContent = prop.mark;
+          imgWrap.append(img, mark);
+
+          const body = document.createElement("div");
+          body.className = "card-body";
+          body.innerHTML = `
+            <h3 class="card-name">${prop.name}</h3>
+            <p class="card-address">${prop.address}</p>
+            <span class="card-cadence-tag">${prop.cadenceTag}</span>
           `;
-          card.addEventListener("click", () => {
-            state.activeProperty = prop;
-            state.selectedDates.clear();
-            setBookingStatus("");
-            renderPropertyTabs();
-            renderAvailableDates();
-          });
+
+          card.append(imgWrap, body);
           grid.appendChild(card);
         });
       }
 
-      function renderAvailableDates() {
-        const prop = state.activeProperty;
-        $("selectedPropTitle").textContent = prop.name;
-        $("selectedPropNote").textContent = prop.note;
+      function openPropertyBooking(index = state.carouselIndex) {
+        state.carouselIndex = index;
+        state.selectedDates = {};
+        state.inBookingDetail = true;
+        setBookingStatus("");
+        renderAll();
+        $("bookingDetailView").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
 
-        const listEl = $("availableDatesList");
-        listEl.innerHTML = "";
+      function backToBrowse() {
+        state.inBookingDetail = false;
+        state.selectedDates = {};
+        setBookingStatus("");
+        renderAll();
+      }
 
-        const remainingQuota = getRemainingAnnualSlots();
-        const openDates = getAvailableDatesForProperty(prop, state.monthFilter);
+      function renderBookingDetail() {
+        const prop = getActiveProperty();
+        $("detailName").textContent = prop.name;
+        $("detailAddress").textContent = prop.address;
+        $("detailCadenceTag").textContent = prop.cadenceTag;
 
-        if (remainingQuota === 0) {
-          listEl.innerHTML = `<div class="empty-state">You have reached your annual limit of ${getTruckAnnualQuota()} visits for 2027. Contact Alturas Capital Partners if you need an exception.</div>`;
-          updateSelectionFooter();
+        renderSelectedDatesEditor();
+
+        if (state.pickerMode === "list") {
+          $("listViewContainer").classList.remove("hidden");
+          $("calendarViewContainer").classList.add("hidden");
+          renderMonthAccordionList();
+        } else {
+          $("listViewContainer").classList.add("hidden");
+          $("calendarViewContainer").classList.remove("hidden");
+          renderCalendarGrid();
+        }
+      }
+
+      function renderSelectedDatesEditor() {
+        const section = $("selectedDatesSection");
+        const list = $("selectedDatesList");
+        const submitBtn = $("submitBtn");
+        const dates = Object.keys(state.selectedDates).sort();
+
+        list.innerHTML = "";
+        if (!dates.length) {
+          section.classList.add("hidden");
+          submitBtn.disabled = true;
           return;
         }
 
-        if (!openDates.length) {
-          listEl.innerHTML = `<div class="empty-state">No open dates available for ${prop.name} in the selected filter.</div>`;
-          updateSelectionFooter();
-          return;
-        }
+        section.classList.remove("hidden");
+        let allTimesValid = true;
 
-        // Check which weeks/months are already claimed by currently checked boxes in this session
-        const selectedWeeks = new Set();
-        const selectedMonths = new Set();
-        state.selectedDates.forEach((d) => {
-          selectedWeeks.add(getIsoWeekKey(d));
-          selectedMonths.add(getMonthKey(d));
-        });
-
-        openDates.forEach((item) => {
-          const isChecked = state.selectedDates.has(item.dateStr);
-          let lockReason = "";
-
-          if (!isChecked) {
-            if (state.selectedDates.size >= remainingQuota) {
-              lockReason = "Annual limit reached";
-            } else if (prop.cadence === "weekly" && selectedWeeks.has(getIsoWeekKey(item.dateStr))) {
-              lockReason = "1/week limit";
-            } else if (prop.cadence === "monthly" && selectedMonths.has(getMonthKey(item.dateStr))) {
-              lockReason = "1/month limit";
-            }
+        dates.forEach((dateStr) => {
+          const times = state.selectedDates[dateStr];
+          if (TIME_OPTIONS.indexOf(times.startTime) >= TIME_OPTIONS.indexOf(times.endTime)) {
+            allTimesValid = false;
           }
 
-          const row = document.createElement("label");
-          row.className = `date-row${isChecked ? " selected" : ""}${lockReason ? " disabled" : ""}`;
-          row.innerHTML = `
-            <span class="date-row-left">
-              <input type="checkbox" class="date-checkbox" ${isChecked ? "checked" : ""} ${lockReason ? "disabled" : ""} />
-              <span class="date-label">${item.formatted}</span>
-            </span>
-            <span class="date-badge${lockReason ? " locked" : ""}">${lockReason || "Available"}</span>
-          `;
+          const row = document.createElement("div");
+          row.className = "selected-date-item";
 
-          const checkbox = row.querySelector("input");
-          checkbox.addEventListener("change", () => {
-            if (checkbox.checked) {
-              state.selectedDates.add(item.dateStr);
-            } else {
-              state.selectedDates.delete(item.dateStr);
-            }
-            renderAvailableDates();
+          const dateLabel = document.createElement("div");
+          dateLabel.className = "date-display";
+          dateLabel.textContent = formatLongDate(dateStr);
+
+          const timeWrap = document.createElement("div");
+          timeWrap.className = "time-inputs";
+          const startSel = buildTimeSelect(times.startTime, (val) => {
+            state.selectedDates[dateStr].startTime = val;
+            renderSelectedDatesEditor();
           });
+          const endSel = buildTimeSelect(times.endTime, (val) => {
+            state.selectedDates[dateStr].endTime = val;
+            renderSelectedDatesEditor();
+          });
+          timeWrap.append(startSel, document.createTextNode("to"), endSel);
 
-          listEl.appendChild(row);
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "remove-date-btn";
+          removeBtn.textContent = "Remove";
+          removeBtn.addEventListener("click", () => toggleDateSelection(dateStr));
+
+          row.append(dateLabel, timeWrap, removeBtn);
+          list.appendChild(row);
         });
 
-        updateSelectionFooter();
-      }
-
-      function updateSelectionFooter() {
-        const count = state.selectedDates.size;
-        const summary = $("selectionSummary");
-        const submitBtn = $("submitBookingBtn");
-
-        if (count === 0) {
-          summary.textContent = "Select one or more open dates above.";
-          submitBtn.disabled = true;
-        } else {
-          summary.innerHTML = `<strong>${count}</strong> date${count === 1 ? "" : "s"} selected at <strong>${state.activeProperty.name}</strong> (${$("startTimeSelect").value} – ${$("endTimeSelect").value})`;
-          submitBtn.disabled = false;
-        }
-      }
-
-      // ==========================================
-      // SUBMIT, EDIT & CANCEL BOOKINGS
-      // ==========================================
-      async function handleSubmitBookings() {
-        if (!state.currentTruck || state.selectedDates.size === 0) return;
-
-        const startTime = $("startTimeSelect").value;
-        const endTime = $("endTimeSelect").value;
-
-        if (TIME_OPTIONS.indexOf(startTime) >= TIME_OPTIONS.indexOf(endTime)) {
+        submitBtn.disabled = !allTimesValid;
+        if (!allTimesValid) {
           setBookingStatus("End time must be later than start time.", "error");
-          return;
         }
+      }
 
-        const datesToBook = Array.from(state.selectedDates).sort();
-        if (datesToBook.length > getRemainingAnnualSlots()) {
-          setBookingStatus("Selected dates exceed your remaining 2027 annual quota.", "error");
-          return;
+      // DEFAULT BOOKING VIEW: Expandable Month-by-Month List
+      function renderMonthAccordionList() {
+        const container = $("monthAccordionList");
+        const prop = getActiveProperty();
+        container.innerHTML = "";
+
+        for (let offset = 0; offset < TOTAL_MONTHS_AHEAD; offset++) {
+          const mDate = new Date(MIN_MONTH.getFullYear(), MIN_MONTH.getMonth() + offset, 1);
+          const mKey = monthKey(mDate);
+          const openDates = getOpenDatesInMonth(prop, mDate);
+          const isExpanded = state.expandedMonths.has(mKey);
+
+          const bar = document.createElement("div");
+          bar.className = `month-bar${isExpanded ? " open" : ""}`;
+
+          const header = document.createElement("button");
+          header.type = "button";
+          header.className = "month-bar-header";
+          header.innerHTML = `
+            <span class="month-bar-title">${formatMonthYear(mDate)}</span>
+            <span class="month-bar-right">
+              <span class="month-open-pill${openDates.length === 0 ? " full" : ""}">
+                ${openDates.length === 0 ? "Booked" : `${openDates.length} open date${openDates.length === 1 ? "" : "s"}`}
+              </span>
+              <span class="month-chevron">▼</span>
+            </span>
+          `;
+          header.addEventListener("click", () => {
+            if (state.expandedMonths.has(mKey)) {
+              state.expandedMonths.delete(mKey);
+            } else {
+              state.expandedMonths.add(mKey);
+            }
+            renderMonthAccordionList();
+          });
+
+          const body = document.createElement("div");
+          body.className = "month-bar-body";
+
+          if (!openDates.length) {
+            body.innerHTML = `<div style="color: var(--muted); font-size: 13px;">No available dates remaining in ${formatMonthYear(mDate)}.</div>`;
+          } else {
+            openDates.forEach((dateStr) => {
+              const isSelected = Boolean(state.selectedDates[dateStr]);
+              const lockReason = isSelected ? "" : getSelectionLockReason(prop, dateStr);
+
+              const row = document.createElement("div");
+              row.className = `list-date-row${isSelected ? " selected" : ""}${lockReason ? " disabled" : ""}`;
+              row.innerHTML = `
+                <span class="list-date-text">${formatLongDate(dateStr)}</span>
+                <span class="list-date-tag">${isSelected ? "Selected ✓" : (lockReason || "Available")}</span>
+              `;
+              if (!lockReason || isSelected) {
+                row.addEventListener("click", () => toggleDateSelection(dateStr));
+              }
+              body.appendChild(row);
+            });
+          }
+
+          bar.append(header, body);
+          container.appendChild(bar);
         }
+      }
 
-        $("submitBookingBtn").disabled = true;
-        setBookingStatus("Saving booking to Supabase...");
+      function getOpenDatesInMonth(property, monthDate) {
+        const year = monthDate.getFullYear();
+        const month = monthDate.getMonth();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const dates = [];
 
-        const rows = datesToBook.map((dateStr) => ({
-          truck_id: state.currentTruck.id,
-          truck_name: state.currentTruck.name,
-          property_name: state.activeProperty.name,
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dt = new Date(year, month, day);
+          const dow = dt.getDay();
+
+          // Block weekends (0, 6) AND Wednesdays (3)
+          if (dow === 0 || dow === 6 || dow === 3) continue;
+          if (dt < MIN_DATE) continue;
+
+          const dateStr = toDateKey(dt);
+          if (!isDateUnavailable(property, dateStr)) {
+            dates.push(dateStr);
+          }
+        }
+        return dates;
+      }
+
+      // OPTIONAL BOOKING VIEW: Mon-Fri Calendar Grid (2027 and beyond)
+      function renderCalendarGrid() {
+        const grid = $("calendarGrid");
+        const prop = getActiveProperty();
+        const mDate = state.currentCalendarMonth;
+
+        $("calendarMonth").textContent = formatMonthYear(mDate);
+        $("prevMonthBtn").disabled = compareMonths(mDate, MIN_MONTH) <= 0;
+        $("nextMonthBtn").disabled = compareMonths(mDate, MAX_MONTH) >= 0;
+        renderQuotaBadge();
+
+        grid.innerHTML = "";
+        ["Mon", "Tue", "Wed", "Thu", "Fri"].forEach((label) => {
+          const h = document.createElement("div");
+          h.className = "day-header";
+          h.textContent = label;
+          grid.appendChild(h);
+        });
+
+        const year = mDate.getFullYear();
+        const month = mDate.getMonth();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        let placedFirst = false;
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dt = new Date(year, month, day);
+          const dow = dt.getDay();
+          if (dow === 0 || dow === 6) continue;
+
+          if (!placedFirst) {
+            for (let col = 0; col < dow - 1; col++) {
+              const empty = document.createElement("div");
+              empty.className = "calendar-day empty";
+              grid.appendChild(empty);
+            }
+            placedFirst = true;
+          }
+
+          const dateStr = toDateKey(dt);
+          const isWednesday = dow === 3;
+          const isPast = dt < MIN_DATE;
+          const isBooked = isDateUnavailable(prop, dateStr);
+          const isSelected = Boolean(state.selectedDates[dateStr]);
+          const lockReason = !isSelected && !isWednesday && !isPast && !isBooked
+            ? getSelectionLockReason(prop, dateStr)
+            : "";
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "calendar-day";
+          btn.textContent = String(day);
+
+          if (isSelected) btn.classList.add("selected");
+
+          if (isWednesday) {
+            btn.classList.add("disabled");
+            btn.disabled = true;
+            btn.title = "Wednesdays are closed";
+          } else if (isPast) {
+            btn.classList.add("disabled");
+            btn.disabled = true;
+            btn.title = "Unavailable";
+          } else if (isBooked) {
+            btn.classList.add("booked");
+            btn.disabled = true;
+            btn.title = "Already booked";
+          } else if (lockReason) {
+            btn.classList.add("disabled");
+            btn.disabled = true;
+            btn.title = lockReason;
+          } else {
+            btn.addEventListener("click", () => toggleDateSelection(dateStr));
+          }
+
+          grid.appendChild(btn);
+        }
+      }
+
+      // ==========================================
+      // 4. SUBMIT, EDIT & CANCEL IN SUPABASE
+      // ==========================================
+      async function submitBookings() {
+        const entries = Object.entries(state.selectedDates).sort(([a], [b]) => a.localeCompare(b));
+        if (!entries.length || !state.currentUser) return;
+
+        const prop = getActiveProperty();
+        $("submitBtn").disabled = true;
+        setBookingStatus("Submitting booking...");
+
+        const rows = entries.map(([dateStr, times]) => ({
+          truck_id: state.currentUser.id,
+          truck_name: state.currentUser.name,
+          property_name: prop.name,
           booking_date: dateStr,
-          start_time: startTime,
-          end_time: endTime,
+          start_time: times.startTime,
+          end_time: times.endTime,
           status: "upcoming",
           is_exception: false
         }));
@@ -1378,154 +2228,290 @@
         const { error } = await db.from("bookings").insert(rows);
 
         if (error) {
-          $("submitBookingBtn").disabled = false;
-          setBookingStatus("Could not save booking (date may have just been taken): " + error.message, "error");
-          await loadBookings2027();
+          $("submitBtn").disabled = false;
+          setBookingStatus("Booking conflict or error: " + error.message, "error");
+          await loadBookings();
           renderAll();
           return;
         }
 
-        state.selectedDates.clear();
-        await loadBookings2027();
+        state.selectedDates = {};
+        await loadBookings();
         renderAll();
-        setBookingStatus(`Booked ${rows.length} visit${rows.length === 1 ? "" : "s"} at ${state.activeProperty.name}!`, "success");
+        setBookingStatus(`Confirmed ${rows.length} visit${rows.length === 1 ? "" : "s"} at ${prop.name}!`, "success");
       }
 
-      function renderSidebarBookings() {
-        const list = $("myBookingsList");
-        const mine = getTruckAllBookings2027();
+      function renderBookedSidebar() {
+        const list = $("bookedList");
+        const mine = state.bookings.filter(
+          (b) =>
+            b.truck_id === state.currentUser.id ||
+            b.truck_name?.toLowerCase() === state.currentUser.name.toLowerCase()
+        );
+
+        $("bookedSubtitle").textContent = `${mine.length} scheduled visit${mine.length === 1 ? "" : "s"}`;
+        list.innerHTML = "";
 
         if (!mine.length) {
-          list.innerHTML = `<div class="empty-state">No 2027 visits scheduled yet.</div>`;
+          list.innerHTML = '<div class="booked-empty">No upcoming visits scheduled yet.</div>';
           return;
         }
 
-        list.innerHTML = "";
         mine.forEach((b) => {
-          const [y, m, d] = b.booking_date.split("-").map(Number);
-          const formattedDate = new Date(y, m - 1, d).toLocaleDateString("en-US", {
-            weekday: "long",
-            month: "long",
-            day: "numeric",
-            year: "numeric"
-          });
-
           const isEditing = state.editingBookingId === b.id;
-          const card = document.createElement("div");
-          card.className = `booking-item${b.is_exception ? " exception" : ""}`;
+          const item = document.createElement("div");
+          item.className = "booked-item";
+
+          const title = document.createElement("div");
+          title.className = "booked-item-name";
+          title.textContent = b.property_name + (b.is_exception ? " (Exception)" : "");
+
+          const dateEl = document.createElement("div");
+          dateEl.className = "booked-item-date";
+          dateEl.textContent = formatLongDate(b.booking_date);
+
+          item.append(title, dateEl);
 
           if (isEditing) {
-            card.innerHTML = `
-              <div class="booking-prop"><span>${b.property_name}</span></div>
-              <div class="booking-date-text">${formattedDate}</div>
-              <div style="display:flex; gap:6px; margin:8px 0;">
-                <select class="time-select" id="editStart-${b.id}" style="flex:1;">
-                  ${TIME_OPTIONS.map((t) => `<option value="${t}" ${t === b.start_time ? "selected" : ""}>${t}</option>`).join("")}
-                </select>
-                <select class="time-select" id="editEnd-${b.id}" style="flex:1;">
-                  ${TIME_OPTIONS.map((t) => `<option value="${t}" ${t === b.end_time ? "selected" : ""}>${t}</option>`).join("")}
-                </select>
-              </div>
-              <div class="booking-actions">
-                <button type="button" class="btn-mini" data-action="save">Save</button>
-                <button type="button" class="btn-mini danger" data-action="close">Close</button>
-              </div>
-            `;
+            const wrap = document.createElement("div");
+            wrap.className = "time-inputs";
+            wrap.style.margin = "8px 0 10px";
+            const startSel = buildTimeSelect(state.editingDraft.startTime, (v) => (state.editingDraft.startTime = v));
+            const endSel = buildTimeSelect(state.editingDraft.endTime, (v) => (state.editingDraft.endTime = v));
+            wrap.append(startSel, document.createTextNode("to"), endSel);
+            item.appendChild(wrap);
 
-            card.querySelector('[data-action="save"]').addEventListener("click", async () => {
-              const newStart = $(`editStart-${b.id}`).value;
-              const newEnd = $(`editEnd-${b.id}`).value;
-              if (TIME_OPTIONS.indexOf(newStart) >= TIME_OPTIONS.indexOf(newEnd)) {
+            const actions = document.createElement("div");
+            actions.className = "booked-item-actions";
+            const saveBtn = actionBtn("Save", false, async () => {
+              if (TIME_OPTIONS.indexOf(state.editingDraft.startTime) >= TIME_OPTIONS.indexOf(state.editingDraft.endTime)) {
                 alert("End time must be later than start time.");
                 return;
               }
-              await db.from("bookings").update({ start_time: newStart, end_time: newEnd }).eq("id", b.id);
+              await db
+                .from("bookings")
+                .update({ start_time: state.editingDraft.startTime, end_time: state.editingDraft.endTime })
+                .eq("id", b.id);
               state.editingBookingId = null;
-              await loadBookings2027();
-              renderSidebarBookings();
+              state.editingDraft = null;
+              await loadBookings();
+              renderBookedSidebar();
             });
-
-            card.querySelector('[data-action="close"]').addEventListener("click", () => {
+            const closeBtn = actionBtn("Close", true, () => {
               state.editingBookingId = null;
-              renderSidebarBookings();
+              state.editingDraft = null;
+              renderBookedSidebar();
             });
+            actions.append(saveBtn, closeBtn);
+            item.appendChild(actions);
           } else {
-            card.innerHTML = `
-              <div class="booking-prop">
-                <span>${b.property_name}</span>
-                ${b.is_exception ? '<span class="exception-tag">Exception</span>' : ""}
-              </div>
-              <div class="booking-date-text">${formattedDate}</div>
-              <div class="booking-time-text">${b.start_time} – ${b.end_time}</div>
-              <div class="booking-actions">
-                <button type="button" class="btn-mini" data-action="edit">Edit Hours</button>
-                <button type="button" class="btn-mini danger" data-action="cancel">Cancel</button>
-              </div>
-            `;
+            const timeEl = document.createElement("div");
+            timeEl.className = "booked-item-time";
+            timeEl.textContent = `${b.start_time} to ${b.end_time}`;
+            item.appendChild(timeEl);
 
-            card.querySelector('[data-action="edit"]').addEventListener("click", () => {
+            const actions = document.createElement("div");
+            actions.className = "booked-item-actions";
+            const editBtn = actionBtn("Edit", false, () => {
               state.editingBookingId = b.id;
-              renderSidebarBookings();
+              state.editingDraft = { startTime: b.start_time, endTime: b.end_time };
+              renderBookedSidebar();
             });
-
-            card.querySelector('[data-action="cancel"]').addEventListener("click", async () => {
-              if (!confirm(`Cancel ${b.property_name} on ${formattedDate}?`)) return;
+            const cancelBtn = actionBtn("Cancel", true, async () => {
+              if (!confirm(`Cancel ${b.property_name} on ${formatLongDate(b.booking_date)}?`)) return;
               await db.from("bookings").update({ status: "canceled" }).eq("id", b.id);
-              await loadBookings2027();
+              await loadBookings();
               renderAll();
             });
+            actions.append(editBtn, cancelBtn);
+            item.appendChild(actions);
           }
 
-          list.appendChild(card);
+          list.appendChild(item);
         });
       }
 
       // ==========================================
-      // EVENT LISTENERS & STATUS
+      // HELPERS & EVENTS
       // ==========================================
-      function bindEvents() {
-        $("truckDropdown").addEventListener("change", handleTruckSelect);
-        $("showAddPinBtn").addEventListener("click", () => {
-          $("addPinForm").classList.remove("hidden");
-          $("showAddPinBtn").classList.add("hidden");
-          $("newPinInput").focus();
+      function buildTimeSelect(selectedValue, onChange) {
+        const select = document.createElement("select");
+        select.className = "time-input";
+        TIME_OPTIONS.forEach((time) => {
+          select.add(new Option(time, time, false, time === selectedValue));
         });
-        $("savePinBtn").addEventListener("click", handleSavePin);
-        $("loginBtn").addEventListener("click", handleLogin);
-        $("loginPinInput").addEventListener("keydown", (e) => {
-          if (e.key === "Enter") handleLogin();
-        });
-        $("confirmPinInput").addEventListener("keydown", (e) => {
-          if (e.key === "Enter") handleSavePin();
-        });
-
-        $("monthFilter").addEventListener("change", (e) => {
-          state.monthFilter = e.target.value;
-          renderAvailableDates();
-        });
-        $("startTimeSelect").addEventListener("change", updateSelectionFooter);
-        $("endTimeSelect").addEventListener("change", updateSelectionFooter);
-        $("submitBookingBtn").addEventListener("click", handleSubmitBookings);
-
-        $("refreshBtn").addEventListener("click", async () => {
-          await loadBookings2027();
-          renderAll();
-          setBookingStatus("Schedule synced with Supabase.", "success");
-        });
-        $("themeBtn").addEventListener("click", toggleTheme);
-        $("logoutBtn").addEventListener("click", logout);
+        select.addEventListener("change", () => onChange(select.value));
+        return select;
       }
 
-      function setAuthStatus(msg, type = "") {
-        const el = $("authStatus");
+      function actionBtn(label, isDanger, onClick) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `booked-action-btn${isDanger ? " delete" : ""}`;
+        btn.textContent = label;
+        btn.addEventListener("click", onClick);
+        return btn;
+      }
+
+      function toDateKey(date) {
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+      }
+
+      function monthKey(date) {
+        if (typeof date === "string") return date.slice(0, 7);
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+      }
+
+      function weekKey(dateStr) {
+        const [y, m, d] = dateStr.split("-").map(Number);
+        const dt = new Date(Date.UTC(y, m - 1, d));
+        const day = dt.getUTCDay() || 7;
+        dt.setUTCDate(dt.getUTCDate() + 4 - day);
+        const yearStart = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
+        const week = Math.ceil(((dt - yearStart) / 86400000 + 1) / 7);
+        return `${dt.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
+      }
+
+      function compareMonths(a, b) {
+        return a.getFullYear() * 12 + a.getMonth() - (b.getFullYear() * 12 + b.getMonth());
+      }
+
+      function formatMonthYear(date) {
+        return date.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+      }
+
+      function formatLongDate(dateStr) {
+        const [y, m, d] = dateStr.split("-").map(Number);
+        return new Date(y, m - 1, d).toLocaleDateString("en-US", {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+          year: "numeric"
+        });
+      }
+
+      function setLoginStatus(msg, type = "") {
+        const el = $("loginStatus");
         el.textContent = msg;
-        el.className = `status-msg${type ? " " + type : ""}`;
+        el.className = `status-line${type ? " " + type : ""}`;
       }
 
       function setBookingStatus(msg, type = "") {
         const el = $("bookingStatus");
         el.textContent = msg;
-        el.className = `status-msg${type ? " " + type : ""}`;
+        el.className = `status-line${type ? " " + type : ""}`;
+      }
+
+      function bindEvents() {
+        // Login / PIN
+        $("truckSelect").addEventListener("change", onTruckChange);
+        $("addPinBtn").addEventListener("click", () => {
+          $("addPinBtn").classList.add("hidden");
+          $("registerPinFields").classList.remove("hidden");
+          $("newPinInput").focus();
+        });
+        $("savePinBtn").addEventListener("click", saveNewPin);
+        $("loginBtn").addEventListener("click", verifyLoginPin);
+        $("loginPinInput").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") verifyLoginPin();
+        });
+        $("confirmPinInput").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") saveNewPin();
+        });
+
+        // Header & Navigation
+        $("logoHomeLink").addEventListener("click", (e) => {
+          e.preventDefault();
+          backToBrowse();
+        });
+        $("refreshBtn").addEventListener("click", async () => {
+          await loadBookings();
+          renderAll();
+          setBookingStatus("Schedule synced with Supabase.", "success");
+        });
+        $("themeToggle").addEventListener("click", toggleTheme);
+        $("logoutBtn").addEventListener("click", logout);
+
+        // Browse Carousel / Grid
+        $("carouselBrowseBtn").addEventListener("click", () => {
+          state.browseView = "carousel";
+          $("carouselBrowseBtn").classList.add("active");
+          $("gridBrowseBtn").classList.remove("active");
+          renderAll();
+        });
+        $("gridBrowseBtn").addEventListener("click", () => {
+          state.browseView = "grid";
+          $("gridBrowseBtn").classList.add("active");
+          $("carouselBrowseBtn").classList.remove("active");
+          renderAll();
+        });
+        $("prevPropertyBtn").addEventListener("click", () => {
+          state.carouselIndex = (state.carouselIndex - 1 + PROPERTIES.length) % PROPERTIES.length;
+          renderCarousel();
+        });
+        $("nextPropertyBtn").addEventListener("click", () => {
+          state.carouselIndex = (state.carouselIndex + 1) % PROPERTIES.length;
+          renderCarousel();
+        });
+        $("prevImageBtn").addEventListener("click", () => {
+          const prop = getActiveProperty();
+          const len = prop.images?.length || 1;
+          state.imageIndexByProp[prop.id] = ((state.imageIndexByProp[prop.id] || 0) - 1 + len) % len;
+          renderCarousel();
+        });
+        $("nextImageBtn").addEventListener("click", () => {
+          const prop = getActiveProperty();
+          const len = prop.images?.length || 1;
+          state.imageIndexByProp[prop.id] = ((state.imageIndexByProp[prop.id] || 0) + 1) % len;
+          renderCarousel();
+        });
+        $("bookCurrentBtn").addEventListener("click", () => openPropertyBooking(state.carouselIndex));
+        $("detailsCurrentBtn").addEventListener("click", () => {
+          const prop = getActiveProperty();
+          $("detailsModalTitle").textContent = prop.name;
+          $("detailsModalDescription").textContent = prop.description;
+          $("detailsModalAddress").textContent = prop.address;
+          $("detailsModal").classList.add("active");
+        });
+        $("detailsCloseBtn").addEventListener("click", () => $("detailsModal").classList.remove("active"));
+        $("detailsModal").addEventListener("click", (e) => {
+          if (e.target === e.currentTarget) $("detailsModal").classList.remove("active");
+        });
+
+        // Booking Detail View (List vs Calendar Toggle)
+        $("backToBrowseBtn").addEventListener("click", backToBrowse);
+        $("cancelBookingBtn").addEventListener("click", backToBrowse);
+        $("listModeBtn").addEventListener("click", () => {
+          state.pickerMode = "list";
+          $("listModeBtn").classList.add("active");
+          $("calendarModeBtn").classList.remove("active");
+          renderBookingDetail();
+        });
+        $("calendarModeBtn").addEventListener("click", () => {
+          state.pickerMode = "calendar";
+          $("calendarModeBtn").classList.add("active");
+          $("listModeBtn").classList.remove("active");
+          renderBookingDetail();
+        });
+        $("prevMonthBtn").addEventListener("click", () => {
+          if (compareMonths(state.currentCalendarMonth, MIN_MONTH) <= 0) return;
+          state.currentCalendarMonth = new Date(
+            state.currentCalendarMonth.getFullYear(),
+            state.currentCalendarMonth.getMonth() - 1,
+            1
+          );
+          renderCalendarGrid();
+        });
+        $("nextMonthBtn").addEventListener("click", () => {
+          if (compareMonths(state.currentCalendarMonth, MAX_MONTH) >= 0) return;
+          state.currentCalendarMonth = new Date(
+            state.currentCalendarMonth.getFullYear(),
+            state.currentCalendarMonth.getMonth() + 1,
+            1
+          );
+          renderCalendarGrid();
+        });
+        $("submitBtn").addEventListener("click", submitBookings);
       }
     })();
   </script>

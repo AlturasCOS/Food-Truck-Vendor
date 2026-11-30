@@ -277,7 +277,7 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      padding: 14px;
+      padding: 12px 14px;
       border: 1px dashed rgba(120, 168, 255, 0.42);
       border-radius: var(--radius);
       background: var(--surface);
@@ -291,8 +291,9 @@
     }
 
     .file-upload-box input[type="file"] {
-      font-size: 13px;
+      font-size: 12px;
       color: var(--muted);
+      width: 100%;
     }
 
     .file-upload-hint {
@@ -331,6 +332,17 @@
       background: rgba(245, 185, 66, 0.08);
       color: var(--warning);
       font-size: 13px;
+    }
+
+    .restriction-banner {
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      border: 1px solid rgba(245, 185, 66, 0.38);
+      border-radius: var(--radius);
+      background: rgba(245, 185, 66, 0.1);
+      color: var(--warning);
+      font-size: 13px;
+      font-weight: 600;
     }
 
     .primary-action, .submit-btn, .btn {
@@ -381,7 +393,14 @@
       background: rgba(47, 111, 209, 0.12);
     }
 
-    .primary-action:disabled, .submit-btn:disabled {
+    .btn-sm {
+      min-height: 36px;
+      padding: 8px 14px;
+      font-size: 11px;
+      letter-spacing: 1px;
+    }
+
+    .primary-action:disabled, .submit-btn:disabled, .btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
       transform: none;
@@ -692,7 +711,7 @@
       background: var(--accent-light);
     }
 
-    /* GRID VIEW (3 Properties) */
+    /* GRID VIEW */
     .properties-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -755,7 +774,7 @@
       text-transform: uppercase;
     }
 
-    /* BOOKING DETAIL VIEW (2027 LIST VIEW DEFAULT + CALENDAR TOGGLE) */
+    /* BOOKING DETAIL VIEW */
     .detail-back-btn {
       display: inline-flex;
       align-items: center;
@@ -886,7 +905,7 @@
       font-weight: 700;
     }
 
-    /* Expandable Month Accordion Bars (2027 Default List View) */
+    /* Expandable Month Accordion Bars */
     .month-accordion-list {
       display: grid;
       gap: 10px;
@@ -1017,7 +1036,7 @@
       color: var(--danger);
     }
 
-    /* Optional Calendar Grid View (2027) */
+    /* Calendar Grid View */
     .calendar-header {
       display: flex;
       align-items: center;
@@ -1132,6 +1151,9 @@
       position: sticky;
       top: 92px;
       align-self: start;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
     }
 
     .booked-panel {
@@ -1158,7 +1180,7 @@
     .booked-list {
       display: grid;
       gap: 12px;
-      max-height: 68vh;
+      max-height: 46vh;
       overflow-y: auto;
     }
 
@@ -1221,6 +1243,32 @@
     .booked-action-btn.delete {
       border-color: rgba(255, 99, 99, 0.3);
       color: var(--danger);
+    }
+
+    /* Menu Update Sidebar Box */
+    .menu-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+
+    .menu-updated-badge {
+      color: var(--muted);
+      font-size: 11.5px;
+    }
+
+    .menu-view-link {
+      color: var(--accent-light);
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 12px;
+    }
+
+    .menu-view-link:hover {
+      text-decoration: underline;
     }
 
     /* Details Modal */
@@ -1418,7 +1466,7 @@
         </div>
       </section>
 
-      <!-- LANDING VIEW 1: PROPERTY CAROUSEL (3 PROPERTIES) -->
+      <!-- LANDING VIEW 1: PROPERTY CAROUSEL -->
       <section id="carouselView">
         <div class="carousel-wrapper">
           <article class="property-card-large">
@@ -1468,12 +1516,12 @@
         </div>
       </section>
 
-      <!-- LANDING VIEW 2: PROPERTY GRID (3 PROPERTIES) -->
+      <!-- LANDING VIEW 2: PROPERTY GRID -->
       <section id="gridView" class="hidden">
         <div class="properties-grid" id="propertiesGrid"></div>
       </section>
 
-      <!-- BOOKING SCREEN (2027 EXPANDABLE MONTH LIST DEFAULT + CALENDAR VIEW OPTION) -->
+      <!-- BOOKING SCREEN -->
       <section id="bookingDetailView" class="hidden">
         <button class="detail-back-btn" type="button" id="backToBrowseBtn">← Back to Browse Properties</button>
 
@@ -1497,6 +1545,8 @@
               <button type="button" class="toggle-btn" id="calendarModeBtn">Calendar View</button>
             </div>
           </div>
+
+          <div class="restriction-banner hidden" id="truckDayRestrictionBanner"></div>
 
           <!-- Selected Dates & Times Editor -->
           <div class="selected-dates-section hidden" id="selectedDatesSection">
@@ -1529,12 +1579,30 @@
       </section>
     </div>
 
-    <!-- SIDEBAR: YOUR BOOKED DATES -->
+    <!-- SIDEBAR: YOUR BOOKED DATES + UPLOAD UPDATED MENU -->
     <aside class="sidebar-panel">
       <section class="booked-panel">
         <h2 class="booked-title">Your Booked Dates</h2>
         <span class="booked-subtitle" id="bookedSubtitle">2027 Schedule</span>
         <div class="booked-list" id="bookedList"></div>
+      </section>
+
+      <section class="booked-panel">
+        <h2 class="booked-title">Your Food Truck Menu</h2>
+        <span class="booked-subtitle" id="menuLastUpdatedText">Last updated: Never</span>
+
+        <div class="menu-meta-row">
+          <span class="menu-updated-badge" id="menuStatusText">No menu on file</span>
+          <a class="menu-view-link hidden" id="currentMenuLink" href="#" target="_blank" rel="noopener">View Current ↗</a>
+        </div>
+
+        <label class="file-upload-box" for="vendorMenuUpdateInput" style="margin-bottom: 10px;">
+          <input type="file" id="vendorMenuUpdateInput" accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/*" />
+          <span class="file-upload-hint">PDF, JPG, PNG, or WebP (max 10 MB)</span>
+        </label>
+
+        <button class="btn btn-primary btn-sm" style="width: 100%;" type="button" id="uploadUpdatedMenuBtn">Upload Updated Menu</button>
+        <div class="status-line" id="menuUploadStatus" style="margin-top: 8px; font-size: 12px;"></div>
       </section>
     </aside>
   </main>
@@ -1559,9 +1627,6 @@
     (() => {
       "use strict";
 
-      // ==========================================
-      // SUPABASE CONNECTION
-      // ==========================================
       const SUPABASE_URL = "https://xgnhzvjacultlyvioifw.supabase.co";
       const SUPABASE_KEY = "sb_publishable_CpkdMtm0owtLurU3Rr5KJw_vB1e7MtN";
       const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -1570,8 +1635,14 @@
       const BOOKING_YEAR = 2027;
       const DEFAULT_ANNUAL_QUOTA = 5;
       const MENU_BUCKET = "truck-menus";
+      const WEEKDAY_NAMES = {
+        1: "Monday",
+        2: "Tuesday",
+        3: "Wednesday",
+        4: "Thursday",
+        5: "Friday"
+      };
 
-      // 3 Active Properties for 2027
       const PROPERTIES = [
         {
           id: "northcreek",
@@ -1632,7 +1703,6 @@
         }
       ];
 
-      // Strictly 2027 only (January 2027 – December 2027)
       const MIN_MONTH = new Date(BOOKING_YEAR, 0, 1);
       const MAX_MONTH = new Date(BOOKING_YEAR, 11, 1);
       const TOTAL_MONTHS_IN_YEAR = 12;
@@ -1683,7 +1753,7 @@
       }
 
       // ==========================================
-      // 1. SUPABASE PIN AUTH & NEW TRUCK REGISTRATION
+      // 1. SUPABASE PIN AUTH & TRUCK SYNC
       // ==========================================
       async function loadTrucks() {
         const select = $("truckSelect");
@@ -1702,7 +1772,7 @@
         });
       }
 
-      async function syncCurrentUserQuota() {
+      async function syncCurrentUserProfile() {
         if (!state.currentUser) return;
         const { data, error } = await db.rpc("get_food_trucks_public");
         if (error || !data) return;
@@ -1757,6 +1827,28 @@
         }
       }
 
+      async function uploadMenuToStorage(truckName, file) {
+        if (file.size > 10 * 1024 * 1024) {
+          throw new Error("Menu file must be 10 MB or smaller.");
+        }
+        const ext = (file.name.split(".").pop() || "pdf").toLowerCase();
+        const safeSlug = truckName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "truck";
+        const filePath = `${safeSlug}-${Date.now()}.${ext}`;
+
+        const { error: uploadError } = await db.storage
+          .from(MENU_BUCKET)
+          .upload(filePath, file, { contentType: file.type, upsert: false });
+
+        if (uploadError) {
+          throw new Error("Menu upload failed: " + uploadError.message);
+        }
+
+        const { data: publicUrlData } = db.storage
+          .from(MENU_BUCKET)
+          .getPublicUrl(filePath);
+        return publicUrlData?.publicUrl || "";
+      }
+
       async function handleNewTruckRegistration(e) {
         e.preventDefault();
 
@@ -1767,57 +1859,19 @@
         const pin = $("regPin").value.trim();
         const pinConfirm = $("regPinConfirm").value.trim();
 
-        if (!name) {
-          setLoginStatus("Please enter your food truck name.", "error");
-          return;
-        }
-        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-          setLoginStatus("Please enter a valid email address.", "error");
-          return;
-        }
-        if (!phone) {
-          setLoginStatus("Please enter a phone number.", "error");
-          return;
-        }
-        if (!file) {
-          setLoginStatus("Please upload your menu file.", "error");
-          return;
-        }
-        if (file.size > 10 * 1024 * 1024) {
-          setLoginStatus("Menu file must be 10 MB or smaller.", "error");
-          return;
-        }
-        if (!/^\d{4,8}$/.test(pin)) {
-          setLoginStatus("PIN must be 4 to 8 numbers.", "error");
-          return;
-        }
-        if (pin !== pinConfirm) {
-          setLoginStatus("PINs do not match.", "error");
-          return;
-        }
+        if (!name) return setLoginStatus("Please enter your food truck name.", "error");
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setLoginStatus("Please enter a valid email address.", "error");
+        if (!phone) return setLoginStatus("Please enter a phone number.", "error");
+        if (!file) return setLoginStatus("Please upload your menu file.", "error");
+        if (!/^\d{4,8}$/.test(pin)) return setLoginStatus("PIN must be 4 to 8 numbers.", "error");
+        if (pin !== pinConfirm) return setLoginStatus("PINs do not match.", "error");
 
         const submitBtn = $("submitRegisterTruckBtn");
         submitBtn.disabled = true;
         setLoginStatus("Uploading menu to Supabase...");
 
         try {
-          const ext = (file.name.split(".").pop() || "pdf").toLowerCase();
-          const safeSlug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "truck";
-          const filePath = `${safeSlug}-${Date.now()}.${ext}`;
-
-          const { error: uploadError } = await db.storage
-            .from(MENU_BUCKET)
-            .upload(filePath, file, { contentType: file.type, upsert: false });
-
-          if (uploadError) {
-            throw new Error("Menu upload failed: " + uploadError.message);
-          }
-
-          const { data: publicUrlData } = db.storage
-            .from(MENU_BUCKET)
-            .getPublicUrl(filePath);
-          const menuUrl = publicUrlData?.publicUrl || "";
-
+          const menuUrl = await uploadMenuToStorage(name, file);
           setLoginStatus("Registering food truck...");
 
           const { data: createdRows, error: rpcError } = await db.rpc("register_new_food_truck", {
@@ -1828,21 +1882,19 @@
             p_pin: pin
           });
 
-          if (rpcError) {
-            throw new Error(rpcError.message);
-          }
+          if (rpcError) throw new Error(rpcError.message);
 
           const newTruck = Array.isArray(createdRows) ? createdRows[0] : createdRows;
-          if (!newTruck) {
-            throw new Error("Registration succeeded, but truck record was not returned.");
-          }
+          if (!newTruck) throw new Error("Registration succeeded, but truck record was not returned.");
 
           await loadTrucks();
           state.currentUser = state.trucks.find((t) => String(t.id) === String(newTruck.id)) || {
             id: newTruck.id,
             name: newTruck.name,
             annual_quota: newTruck.annual_quota || DEFAULT_ANNUAL_QUOTA,
-            has_pin: true
+            has_pin: true,
+            menu_url: menuUrl,
+            menu_updated_at: new Date().toISOString()
           };
 
           toggleRegisterForm(false);
@@ -1859,14 +1911,8 @@
         const pin = $("newPinInput").value.trim();
         const confirm = $("confirmPinInput").value.trim();
 
-        if (!/^\d{4,8}$/.test(pin)) {
-          setLoginStatus("PIN must be 4 to 8 digits.", "error");
-          return;
-        }
-        if (pin !== confirm) {
-          setLoginStatus("PINs do not match.", "error");
-          return;
-        }
+        if (!/^\d{4,8}$/.test(pin)) return setLoginStatus("PIN must be 4 to 8 digits.", "error");
+        if (pin !== confirm) return setLoginStatus("PINs do not match.", "error");
 
         $("savePinBtn").disabled = true;
         setLoginStatus("Saving PIN...");
@@ -1891,10 +1937,7 @@
         if (!state.currentUser) return;
         const pin = $("loginPinInput").value.trim();
 
-        if (!pin) {
-          setLoginStatus("Enter your PIN to continue.", "error");
-          return;
-        }
+        if (!pin) return setLoginStatus("Enter your PIN to continue.", "error");
 
         $("loginBtn").disabled = true;
         setLoginStatus("Verifying PIN...");
@@ -1906,10 +1949,7 @@
 
         $("loginBtn").disabled = false;
 
-        if (error) {
-          setLoginStatus("Login failed: " + error.message, "error");
-          return;
-        }
+        if (error) return setLoginStatus("Login failed: " + error.message, "error");
         if (!valid) {
           setLoginStatus("Incorrect PIN. Try again.", "error");
           $("loginPinInput").select();
@@ -1926,7 +1966,7 @@
         $("vendorName").textContent = state.currentUser.name;
 
         state.inBookingDetail = false;
-        await Promise.all([syncCurrentUserQuota(), loadBookings()]);
+        await Promise.all([syncCurrentUserProfile(), loadBookings()]);
         renderAll();
       }
 
@@ -1944,7 +1984,7 @@
       }
 
       // ==========================================
-      // 2. LOAD & VALIDATE BOOKINGS (2027 ONLY)
+      // 2. LOAD & VALIDATE BOOKINGS (WITH "ONLY ALLOW" & WEEKLY EXCLUSION)
       // ==========================================
       async function loadBookings() {
         const { data, error } = await db
@@ -1971,6 +2011,23 @@
         return Number.isFinite(q) && q > 0 ? q : DEFAULT_ANNUAL_QUOTA;
       }
 
+      function getAllowedDays() {
+        const days = state.currentUser?.allowed_days;
+        return Array.isArray(days) && days.length > 0 ? days.map(Number) : null;
+      }
+
+      function isTruckExcludedFromWeeklyRule() {
+        return Boolean(state.currentUser?.exclude_weekly_rule);
+      }
+
+      function isDateAllowedForTruck(dateStr) {
+        const allowed = getAllowedDays();
+        if (!allowed) return true;
+        const [y, m, d] = dateStr.split("-").map(Number);
+        const dow = new Date(y, m - 1, d).getDay();
+        return allowed.includes(dow);
+      }
+
       function getTruckBookings2027() {
         return state.bookings.filter(
           (b) =>
@@ -1979,32 +2036,54 @@
         );
       }
 
-      function getStandardCount2027() {
-        const saved = getTruckBookings2027().filter((b) => !b.is_exception).length;
+      function getTotalCount2027() {
+        const saved = getTruckBookings2027().length;
         const pending = Object.keys(state.selectedDates).length;
         return saved + pending;
       }
 
       function isDateUnavailable(property, dateStr) {
+        // 1. "Only Allow" weekday check for this truck
+        if (!isDateAllowedForTruck(dateStr)) {
+          return true;
+        }
+
         const propBookings = state.bookings.filter(
-          (b) => b.property_name.toLowerCase() === property.name.toLowerCase() && !b.is_exception
+          (b) => b.property_name.toLowerCase() === property.name.toLowerCase()
         );
+
+        // 2. Same exact date + same property is ALWAYS blocked for everyone
+        if (propBookings.some((b) => b.booking_date === dateStr)) {
+          return true;
+        }
+
+        // 3. If this truck is excluded from the 1-truck/week rule, other days in the same week stay open
+        if (isTruckExcludedFromWeeklyRule()) {
+          return false;
+        }
+
+        // 4. Standard cadence check (ignores bookings made by excluded/exception trucks)
+        const standardBookings = propBookings.filter((b) => !b.is_exception);
 
         if (property.cadence === "weekly") {
           const targetWeek = weekKey(dateStr);
-          return propBookings.some((b) => weekKey(b.booking_date) === targetWeek);
+          return standardBookings.some((b) => weekKey(b.booking_date) === targetWeek);
         }
 
         const targetMonth = monthKey(dateStr);
-        return propBookings.some((b) => monthKey(b.booking_date) === targetMonth);
+        return standardBookings.some((b) => monthKey(b.booking_date) === targetMonth);
       }
 
       function getSelectionLockReason(property, dateStr) {
         if (state.selectedDates[dateStr]) return "";
 
         const quota = getAnnualQuota();
-        if (getStandardCount2027() >= quota) {
+        if (getTotalCount2027() >= quota) {
           return `${quota}/yr limit reached`;
+        }
+
+        if (isTruckExcludedFromWeeklyRule()) {
+          return "";
         }
 
         const selectedKeys = Object.keys(state.selectedDates);
@@ -2050,6 +2129,7 @@
       function renderAll() {
         renderQuotaBadge();
         renderBookedSidebar();
+        renderMenuSidebar();
 
         if (state.inBookingDetail) {
           $("carouselView").classList.add("hidden");
@@ -2074,7 +2154,7 @@
 
       function renderQuotaBadge() {
         const quota = getAnnualQuota();
-        const used = getTruckBookings2027().filter((b) => !b.is_exception).length;
+        const used = getTruckBookings2027().length;
         const left = Math.max(0, quota - used);
         const badge = $("quotaBadge");
 
@@ -2195,6 +2275,16 @@
         $("detailAddress").textContent = prop.address;
         $("detailCadenceTag").textContent = prop.cadenceTag;
 
+        const allowed = getAllowedDays();
+        const banner = $("truckDayRestrictionBanner");
+        if (allowed) {
+          const dayNames = allowed.map((d) => WEEKDAY_NAMES[d] + "s").filter(Boolean).join(", ");
+          banner.textContent = `Scheduling Rule: ${state.currentUser.name} can only book on ${dayNames}.`;
+          banner.classList.remove("hidden");
+        } else {
+          banner.classList.add("hidden");
+        }
+
         renderSelectedDatesEditor();
 
         if (state.pickerMode === "list") {
@@ -2265,7 +2355,6 @@
         }
       }
 
-      // DEFAULT BOOKING VIEW: 2027 Expandable Month-by-Month List (Jan 2027 – Dec 2027)
       function renderMonthAccordionList() {
         const container = $("monthAccordionList");
         const prop = getActiveProperty();
@@ -2349,7 +2438,6 @@
         return dates;
       }
 
-      // OPTIONAL BOOKING VIEW: 2027 Mon-Fri Calendar Grid
       function renderCalendarGrid() {
         const grid = $("calendarGrid");
         const prop = getActiveProperty();
@@ -2404,7 +2492,7 @@
           if (isBooked) {
             btn.classList.add("booked");
             btn.disabled = true;
-            btn.title = "Already booked";
+            btn.title = isDateAllowedForTruck(dateStr) ? "Already booked" : "Day restricted by Admin";
           } else if (lockReason) {
             btn.classList.add("disabled");
             btn.disabled = true;
@@ -2436,7 +2524,7 @@
           start_time: times.startTime,
           end_time: times.endTime,
           status: "upcoming",
-          is_exception: false
+          is_exception: isTruckExcludedFromWeeklyRule()
         }));
 
         const { error } = await db.from("bookings").insert(rows);
@@ -2444,13 +2532,13 @@
         if (error) {
           $("submitBtn").disabled = false;
           setBookingStatus("Booking conflict or error: " + error.message, "error");
-          await Promise.all([syncCurrentUserQuota(), loadBookings()]);
+          await Promise.all([syncCurrentUserProfile(), loadBookings()]);
           renderAll();
           return;
         }
 
         state.selectedDates = {};
-        await Promise.all([syncCurrentUserQuota(), loadBookings()]);
+        await Promise.all([syncCurrentUserProfile(), loadBookings()]);
         renderAll();
         setBookingStatus(`Confirmed ${rows.length} visit${rows.length === 1 ? "" : "s"} at ${prop.name}!`, "success");
       }
@@ -2474,7 +2562,7 @@
 
           const title = document.createElement("div");
           title.className = "booked-item-name";
-          title.textContent = b.property_name + (b.is_exception ? " (Exception)" : "");
+          title.textContent = b.property_name;
 
           const dateEl = document.createElement("div");
           dateEl.className = "booked-item-date";
@@ -2530,7 +2618,7 @@
             const cancelBtn = actionBtn("Cancel", true, async () => {
               if (!confirm(`Cancel ${b.property_name} on ${formatLongDate(b.booking_date)}?`)) return;
               await db.from("bookings").update({ status: "canceled" }).eq("id", b.id);
-              await Promise.all([syncCurrentUserQuota(), loadBookings()]);
+              await Promise.all([syncCurrentUserProfile(), loadBookings()]);
               renderAll();
             });
             actions.append(editBtn, cancelBtn);
@@ -2539,6 +2627,80 @@
 
           list.appendChild(item);
         });
+      }
+
+      // ==========================================
+      // 5. UPLOAD UPDATED FOOD TRUCK MENU & TIMESTAMP
+      // ==========================================
+      function renderMenuSidebar() {
+        const user = state.currentUser;
+        if (!user) return;
+
+        const updatedAt = user.menu_updated_at;
+        const menuUrl = user.menu_url;
+        const subtitleEl = $("menuLastUpdatedText");
+        const statusEl = $("menuStatusText");
+        const linkEl = $("currentMenuLink");
+
+        if (updatedAt) {
+          const dt = new Date(updatedAt);
+          const formatted = !isNaN(dt.getTime())
+            ? dt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+            : "";
+          subtitleEl.textContent = formatted ? `Last updated: ${formatted}` : "Last updated: Recently";
+        } else {
+          subtitleEl.textContent = menuUrl ? "Last updated: On file" : "Last updated: Never";
+        }
+
+        if (menuUrl) {
+          statusEl.textContent = "Menu on file";
+          linkEl.href = menuUrl;
+          linkEl.classList.remove("hidden");
+        } else {
+          statusEl.textContent = "No menu uploaded yet";
+          linkEl.classList.add("hidden");
+        }
+      }
+
+      async function handleUploadUpdatedMenu() {
+        if (!state.currentUser) return;
+        const fileInput = $("vendorMenuUpdateInput");
+        const file = fileInput.files[0];
+        const statusEl = $("menuUploadStatus");
+        const btn = $("uploadUpdatedMenuBtn");
+
+        if (!file) {
+          statusEl.textContent = "Please select a menu file first.";
+          statusEl.className = "status-line error";
+          return;
+        }
+
+        btn.disabled = true;
+        statusEl.textContent = "Uploading updated menu...";
+        statusEl.className = "status-line";
+
+        try {
+          const menuUrl = await uploadMenuToStorage(state.currentUser.name, file);
+          const { data: updatedAt, error } = await db.rpc("update_truck_menu_public", {
+            p_truck_id: state.currentUser.id,
+            p_menu_url: menuUrl
+          });
+
+          if (error) throw new Error(error.message);
+
+          state.currentUser.menu_url = menuUrl;
+          state.currentUser.menu_updated_at = updatedAt || new Date().toISOString();
+          fileInput.value = "";
+          renderMenuSidebar();
+
+          statusEl.textContent = "Menu updated!";
+          statusEl.className = "status-line success";
+        } catch (err) {
+          statusEl.textContent = err.message || "Failed to upload menu.";
+          statusEl.className = "status-line error";
+        } finally {
+          btn.disabled = false;
+        }
       }
 
       // ==========================================
@@ -2641,12 +2803,14 @@
           backToBrowse();
         });
         $("refreshBtn").addEventListener("click", async () => {
-          await Promise.all([syncCurrentUserQuota(), loadBookings()]);
+          await Promise.all([syncCurrentUserProfile(), loadBookings()]);
           renderAll();
-          setBookingStatus("Schedule & quota synced with Supabase.", "success");
+          setBookingStatus("Schedule, rules & quota synced with Supabase.", "success");
         });
         $("themeToggle").addEventListener("click", toggleTheme);
         $("logoutBtn").addEventListener("click", logout);
+
+        $("uploadUpdatedMenuBtn").addEventListener("click", handleUploadUpdatedMenu);
 
         $("carouselBrowseBtn").addEventListener("click", () => {
           state.browseView = "carousel";

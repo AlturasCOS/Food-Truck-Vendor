@@ -1410,7 +1410,7 @@
       <section class="hero">
         <div class="hero-eyebrow">2027 Vendor Scheduling</div>
         <h1>Food Truck <span>Booking System</span></h1>
-        <p class="hero-sub">Get in front of hungry tenants across our 2027 Colorado Springs office locations. Each truck may book up to <strong>5 visits in 2027</strong> across all properties. Weekends are closed.</p>
+        <p class="hero-sub">Get in front of hungry tenants across our 2027 Colorado Springs office locations. Your truck may book up to <strong id="heroQuotaText">5 visits in 2027</strong> across all properties. Weekends are closed.</p>
 
         <div class="view-toggle" id="browseToggleWrap">
           <button class="toggle-btn active" type="button" id="carouselBrowseBtn">Carousel View</button>
@@ -1571,7 +1571,7 @@
       const DEFAULT_ANNUAL_QUOTA = 5;
       const MENU_BUCKET = "truck-menus";
 
-      // 3 Active Properties for 2027 (Space Center & Newport removed)
+      // 3 Active Properties for 2027
       const PROPERTIES = [
         {
           id: "northcreek",
@@ -1702,9 +1702,25 @@
         });
       }
 
+      async function syncCurrentUserQuota() {
+        if (!state.currentUser) return;
+        const { data, error } = await db.rpc("get_food_trucks_public");
+        if (error || !data) return;
+
+        state.trucks = data;
+        const fresh = data.find(
+          (t) =>
+            String(t.id) === String(state.currentUser.id) ||
+            t.name.toLowerCase() === state.currentUser.name.toLowerCase()
+        );
+        if (fresh) {
+          state.currentUser = { ...state.currentUser, ...fresh };
+        }
+      }
+
       function onTruckChange() {
-        const id = Number($("truckSelect").value);
-        const truck = state.trucks.find((t) => t.id === id) || null;
+        const val = $("truckSelect").value;
+        const truck = state.trucks.find((t) => String(t.id) === String(val)) || null;
         state.currentUser = truck;
 
         $("noPinSection").classList.add("hidden");
@@ -1822,7 +1838,7 @@
           }
 
           await loadTrucks();
-          state.currentUser = state.trucks.find((t) => t.id === newTruck.id) || {
+          state.currentUser = state.trucks.find((t) => String(t.id) === String(newTruck.id)) || {
             id: newTruck.id,
             name: newTruck.name,
             annual_quota: newTruck.annual_quota || DEFAULT_ANNUAL_QUOTA,
@@ -1910,7 +1926,7 @@
         $("vendorName").textContent = state.currentUser.name;
 
         state.inBookingDetail = false;
-        await loadBookings();
+        await Promise.all([syncCurrentUserQuota(), loadBookings()]);
         renderAll();
       }
 
@@ -1923,7 +1939,7 @@
         $("appHeader").classList.add("hidden");
         $("loginScreen").classList.remove("hidden");
         toggleRegisterForm(false);
-        $("truckSelect").value = "";
+        loadTrucks();
         onTruckChange();
       }
 
@@ -1951,13 +1967,14 @@
       }
 
       function getAnnualQuota() {
-        return Number(state.currentUser?.annual_quota) || DEFAULT_ANNUAL_QUOTA;
+        const q = Number(state.currentUser?.annual_quota);
+        return Number.isFinite(q) && q > 0 ? q : DEFAULT_ANNUAL_QUOTA;
       }
 
       function getTruckBookings2027() {
         return state.bookings.filter(
           (b) =>
-            b.truck_id === state.currentUser.id ||
+            String(b.truck_id) === String(state.currentUser.id) ||
             b.truck_name?.toLowerCase() === state.currentUser.name.toLowerCase()
         );
       }
@@ -1985,8 +2002,9 @@
       function getSelectionLockReason(property, dateStr) {
         if (state.selectedDates[dateStr]) return "";
 
-        if (getStandardCount2027() >= getAnnualQuota()) {
-          return `${getAnnualQuota()}/yr limit reached`;
+        const quota = getAnnualQuota();
+        if (getStandardCount2027() >= quota) {
+          return `${quota}/yr limit reached`;
         }
 
         const selectedKeys = Object.keys(state.selectedDates);
@@ -2062,6 +2080,11 @@
 
         badge.textContent = `${left} of ${quota} left in ${BOOKING_YEAR}`;
         badge.classList.toggle("full", left === 0);
+
+        const heroQuota = $("heroQuotaText");
+        if (heroQuota) {
+          heroQuota.textContent = `${quota} visit${quota === 1 ? "" : "s"} in ${BOOKING_YEAR}`;
+        }
       }
 
       function renderCarousel() {
@@ -2421,13 +2444,13 @@
         if (error) {
           $("submitBtn").disabled = false;
           setBookingStatus("Booking conflict or error: " + error.message, "error");
-          await loadBookings();
+          await Promise.all([syncCurrentUserQuota(), loadBookings()]);
           renderAll();
           return;
         }
 
         state.selectedDates = {};
-        await loadBookings();
+        await Promise.all([syncCurrentUserQuota(), loadBookings()]);
         renderAll();
         setBookingStatus(`Confirmed ${rows.length} visit${rows.length === 1 ? "" : "s"} at ${prop.name}!`, "success");
       }
@@ -2507,7 +2530,7 @@
             const cancelBtn = actionBtn("Cancel", true, async () => {
               if (!confirm(`Cancel ${b.property_name} on ${formatLongDate(b.booking_date)}?`)) return;
               await db.from("bookings").update({ status: "canceled" }).eq("id", b.id);
-              await loadBookings();
+              await Promise.all([syncCurrentUserQuota(), loadBookings()]);
               renderAll();
             });
             actions.append(editBtn, cancelBtn);
@@ -2618,9 +2641,9 @@
           backToBrowse();
         });
         $("refreshBtn").addEventListener("click", async () => {
-          await loadBookings();
+          await Promise.all([syncCurrentUserQuota(), loadBookings()]);
           renderAll();
-          setBookingStatus("Schedule synced with Supabase.", "success");
+          setBookingStatus("Schedule & quota synced with Supabase.", "success");
         });
         $("themeToggle").addEventListener("click", toggleTheme);
         $("logoutBtn").addEventListener("click", logout);

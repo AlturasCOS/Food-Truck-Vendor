@@ -703,7 +703,7 @@
       text-transform: uppercase;
     }
 
-    /* BOOKING DETAIL VIEW (LIST VIEW DEFAULT + CALENDAR TOGGLE) */
+    /* BOOKING DETAIL VIEW (2027 LIST VIEW DEFAULT + CALENDAR TOGGLE) */
     .detail-back-btn {
       display: inline-flex;
       align-items: center;
@@ -834,7 +834,7 @@
       font-weight: 700;
     }
 
-    /* Expandable Month Accordion Bars (Default List View) */
+    /* Expandable Month Accordion Bars (2027 Default List View) */
     .month-accordion-list {
       display: grid;
       gap: 10px;
@@ -965,7 +965,7 @@
       color: var(--danger);
     }
 
-    /* Optional Calendar Grid View (2027+) */
+    /* Optional Calendar Grid View (2027) */
     .calendar-header {
       display: flex;
       align-items: center;
@@ -1300,7 +1300,7 @@
       </span>
     </a>
     <div class="header-controls">
-      <span class="quota-badge" id="quotaBadge">4 of 4 left in 2027</span>
+      <span class="quota-badge" id="quotaBadge">5 of 5 left in 2027</span>
       <span class="vendor-name" id="vendorName">-</span>
       <button class="plain-btn" type="button" id="refreshBtn">Refresh</button>
       <button class="plain-btn" type="button" id="themeToggle">Theme</button>
@@ -1314,7 +1314,7 @@
       <section class="hero">
         <div class="hero-eyebrow">2027 Vendor Scheduling</div>
         <h1>Food Truck <span>Booking System</span></h1>
-        <p class="hero-sub">Get in front of hungry tenants across our 2027 Colorado Springs office locations. Each truck may book up to <strong>4 visits per year</strong> across all properties. Wednesdays and weekends are closed.</p>
+        <p class="hero-sub">Get in front of hungry tenants across our 2027 Colorado Springs office locations. Each truck may book up to <strong>5 visits in 2027</strong> across all properties. Weekends are closed.</p>
 
         <div class="view-toggle" id="browseToggleWrap">
           <button class="toggle-btn active" type="button" id="carouselBrowseBtn">Carousel View</button>
@@ -1355,7 +1355,7 @@
                 </div>
               </div>
 
-              <div class="rule-banner" id="carouselRuleBanner">1 Food Truck Allowed Per Week • Closed Wednesdays</div>
+              <div class="rule-banner" id="carouselRuleBanner">1 Food Truck Allowed Per Week</div>
 
               <div class="card-actions">
                 <button class="btn btn-primary" type="button" id="bookCurrentBtn">Book Your Visit</button>
@@ -1377,7 +1377,7 @@
         <div class="properties-grid" id="propertiesGrid"></div>
       </section>
 
-      <!-- BOOKING SCREEN (EXPANDABLE MONTH LIST DEFAULT + CALENDAR VIEW OPTION) -->
+      <!-- BOOKING SCREEN (2027 EXPANDABLE MONTH LIST DEFAULT + CALENDAR VIEW OPTION) -->
       <section id="bookingDetailView" class="hidden">
         <button class="detail-back-btn" type="button" id="backToBrowseBtn">← Back to Browse Properties</button>
 
@@ -1393,7 +1393,7 @@
           <div class="booking-panel-header">
             <div>
               <h3 class="booking-panel-title">Select 2027 Dates</h3>
-              <p style="color: var(--muted); font-size: 13px; margin-top: 3px;">Click a month bar to expand available dates. Wednesdays and weekends are closed.</p>
+              <p style="color: var(--muted); font-size: 13px; margin-top: 3px;">Click a 2027 month bar to expand available dates. Weekends are closed.</p>
             </div>
 
             <div class="mode-toggle" role="group" aria-label="Date picker layout">
@@ -1408,12 +1408,12 @@
             <div class="selected-dates-list" id="selectedDatesList"></div>
           </div>
 
-          <!-- DEFAULT: Expandable Month-by-Month List View -->
+          <!-- DEFAULT: 2027 Expandable Month-by-Month List View -->
           <div id="listViewContainer">
             <div class="month-accordion-list" id="monthAccordionList"></div>
           </div>
 
-          <!-- OPTIONAL: Calendar View (2027 and beyond) -->
+          <!-- OPTIONAL: 2027 Calendar View -->
           <div id="calendarViewContainer" class="hidden">
             <div class="calendar-header">
               <button class="cal-nav-btn" type="button" id="prevMonthBtn" aria-label="Previous month">‹</button>
@@ -1471,8 +1471,10 @@
       const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
       const THEME_STORAGE_KEY = "acp-theme-preference";
+      const BOOKING_YEAR = 2027;
+      const DEFAULT_ANNUAL_QUOTA = 5;
 
-      // 3 Active Properties for 2027+ (Space Center & Newport removed)
+      // 3 Active Properties for 2027 (Space Center & Newport removed)
       const PROPERTIES = [
         {
           id: "northcreek",
@@ -1481,7 +1483,7 @@
           cadence: "weekly",
           freqLabel: "Visit/Week",
           cadenceTag: "1 Visit / Week",
-          ruleText: "1 Food Truck Allowed Per Week • Closed Wednesdays",
+          ruleText: "1 Food Truck Allowed Per Week",
           employees: 500,
           gradient: "linear-gradient(135deg, #1c4f8f, #12314f)",
           images: [
@@ -1500,7 +1502,7 @@
           cadence: "monthly",
           freqLabel: "Visit/Month",
           cadenceTag: "1 Visit / Month",
-          ruleText: "1 Food Truck Allowed Per Month • Closed Wednesdays",
+          ruleText: "1 Food Truck Allowed Per Month",
           employees: 150,
           gradient: "linear-gradient(135deg, #2f745d, #173f38)",
           images: [
@@ -1519,7 +1521,7 @@
           cadence: "monthly",
           freqLabel: "Visit/Month",
           cadenceTag: "1 Visit / Month",
-          ruleText: "1 Food Truck Allowed Per Month • Closed Wednesdays",
+          ruleText: "1 Food Truck Allowed Per Month",
           employees: 150,
           gradient: "linear-gradient(135deg, #7b5948, #362922)",
           images: [
@@ -1533,14 +1535,10 @@
         }
       ];
 
-      // Start at January 2027 (or today if already past Jan 2027) and allow 24 months forward (2027-2028+)
-      const NOW = new Date();
-      const MIN_DATE = NOW > new Date(2027, 0, 1)
-        ? new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate())
-        : new Date(2027, 0, 1);
-      const MIN_MONTH = new Date(MIN_DATE.getFullYear(), MIN_DATE.getMonth(), 1);
-      const TOTAL_MONTHS_AHEAD = 24;
-      const MAX_MONTH = new Date(MIN_MONTH.getFullYear(), MIN_MONTH.getMonth() + TOTAL_MONTHS_AHEAD - 1, 1);
+      // Strictly 2027 only (January 2027 – December 2027)
+      const MIN_MONTH = new Date(BOOKING_YEAR, 0, 1);
+      const MAX_MONTH = new Date(BOOKING_YEAR, 11, 1);
+      const TOTAL_MONTHS_IN_YEAR = 12;
 
       const TIME_OPTIONS = Array.from({ length: 23 }, (_, index) => {
         const totalMinutes = 8 * 60 + index * 30;
@@ -1556,10 +1554,10 @@
         currentUser: null,
         carouselIndex: 0,
         imageIndexByProp: {},
-        browseView: "carousel", // "carousel" (default landing) or "grid"
+        browseView: "carousel",
         inBookingDetail: false,
-        pickerMode: "list", // "list" (default inside booking) or "calendar"
-        expandedMonths: new Set([monthKey(MIN_MONTH)]),
+        pickerMode: "list",
+        expandedMonths: new Set([`${BOOKING_YEAR}-01`]),
         currentCalendarMonth: new Date(MIN_MONTH),
         bookings: [],
         selectedDates: {},
@@ -1721,18 +1719,19 @@
       }
 
       // ==========================================
-      // 2. LOAD & VALIDATE BOOKINGS (2027+)
+      // 2. LOAD & VALIDATE BOOKINGS (2027 ONLY)
       // ==========================================
       async function loadBookings() {
         const { data, error } = await db
           .from("bookings")
           .select("id, truck_id, truck_name, property_name, booking_date, start_time, end_time, status, is_exception")
-          .gte("booking_date", toDateKey(MIN_DATE))
+          .gte("booking_date", `${BOOKING_YEAR}-01-01`)
+          .lte("booking_date", `${BOOKING_YEAR}-12-31`)
           .neq("status", "canceled")
           .order("booking_date", { ascending: true });
 
         if (error) {
-          setBookingStatus("Failed to load schedule: " + error.message, "error");
+          setBookingStatus("Failed to load 2027 schedule: " + error.message, "error");
           return;
         }
         state.bookings = data || [];
@@ -1743,21 +1742,20 @@
       }
 
       function getAnnualQuota() {
-        return Number(state.currentUser?.annual_quota) || 4;
+        return Number(state.currentUser?.annual_quota) || DEFAULT_ANNUAL_QUOTA;
       }
 
-      function getTruckBookingsForYear(year) {
+      function getTruckBookings2027() {
         return state.bookings.filter(
           (b) =>
-            (b.truck_id === state.currentUser.id ||
-              b.truck_name?.toLowerCase() === state.currentUser.name.toLowerCase()) &&
-            b.booking_date.startsWith(String(year))
+            b.truck_id === state.currentUser.id ||
+            b.truck_name?.toLowerCase() === state.currentUser.name.toLowerCase()
         );
       }
 
-      function getStandardCountForYear(year) {
-        const saved = getTruckBookingsForYear(year).filter((b) => !b.is_exception).length;
-        const pending = Object.keys(state.selectedDates).filter((d) => d.startsWith(String(year))).length;
+      function getStandardCount2027() {
+        const saved = getTruckBookings2027().filter((b) => !b.is_exception).length;
+        const pending = Object.keys(state.selectedDates).length;
         return saved + pending;
       }
 
@@ -1778,8 +1776,7 @@
       function getSelectionLockReason(property, dateStr) {
         if (state.selectedDates[dateStr]) return "";
 
-        const year = Number(dateStr.slice(0, 4));
-        if (getStandardCountForYear(year) >= getAnnualQuota()) {
+        if (getStandardCount2027() >= getAnnualQuota()) {
           return `${getAnnualQuota()}/yr limit reached`;
         }
 
@@ -1849,13 +1846,12 @@
       }
 
       function renderQuotaBadge() {
-        const year = state.currentCalendarMonth.getFullYear();
         const quota = getAnnualQuota();
-        const used = getTruckBookingsForYear(year).filter((b) => !b.is_exception).length;
+        const used = getTruckBookings2027().filter((b) => !b.is_exception).length;
         const left = Math.max(0, quota - used);
         const badge = $("quotaBadge");
 
-        badge.textContent = `${left} of ${quota} left in ${year}`;
+        badge.textContent = `${left} of ${quota} left in ${BOOKING_YEAR}`;
         badge.classList.toggle("full", left === 0);
       }
 
@@ -1875,7 +1871,6 @@
         $("carouselMark").textContent = prop.mark;
         $("carouselVisual").style.setProperty("--property-gradient", prop.gradient);
 
-        // Photo handling
         const imgs = prop.images || [];
         const idx = state.imageIndexByProp[prop.id] || 0;
         const photo = $("carouselPhoto");
@@ -1893,7 +1888,6 @@
           controls.classList.add("hidden");
         }
 
-        // Indicator dots
         const dots = $("carouselIndicator");
         dots.innerHTML = "";
         PROPERTIES.forEach((p, i) => {
@@ -2039,14 +2033,14 @@
         }
       }
 
-      // DEFAULT BOOKING VIEW: Expandable Month-by-Month List
+      // DEFAULT BOOKING VIEW: 2027 Expandable Month-by-Month List (Jan 2027 – Dec 2027)
       function renderMonthAccordionList() {
         const container = $("monthAccordionList");
         const prop = getActiveProperty();
         container.innerHTML = "";
 
-        for (let offset = 0; offset < TOTAL_MONTHS_AHEAD; offset++) {
-          const mDate = new Date(MIN_MONTH.getFullYear(), MIN_MONTH.getMonth() + offset, 1);
+        for (let month = 0; month < TOTAL_MONTHS_IN_YEAR; month++) {
+          const mDate = new Date(BOOKING_YEAR, month, 1);
           const mKey = monthKey(mDate);
           const openDates = getOpenDatesInMonth(prop, mDate);
           const isExpanded = state.expandedMonths.has(mKey);
@@ -2113,9 +2107,8 @@
           const dt = new Date(year, month, day);
           const dow = dt.getDay();
 
-          // Block weekends (0, 6) AND Wednesdays (3)
-          if (dow === 0 || dow === 6 || dow === 3) continue;
-          if (dt < MIN_DATE) continue;
+          // Block weekends only (0 = Sun, 6 = Sat); all weekdays Mon-Fri open
+          if (dow === 0 || dow === 6) continue;
 
           const dateStr = toDateKey(dt);
           if (!isDateUnavailable(property, dateStr)) {
@@ -2125,7 +2118,7 @@
         return dates;
       }
 
-      // OPTIONAL BOOKING VIEW: Mon-Fri Calendar Grid (2027 and beyond)
+      // OPTIONAL BOOKING VIEW: 2027 Mon-Fri Calendar Grid
       function renderCalendarGrid() {
         const grid = $("calendarGrid");
         const prop = getActiveProperty();
@@ -2164,11 +2157,9 @@
           }
 
           const dateStr = toDateKey(dt);
-          const isWednesday = dow === 3;
-          const isPast = dt < MIN_DATE;
           const isBooked = isDateUnavailable(prop, dateStr);
           const isSelected = Boolean(state.selectedDates[dateStr]);
-          const lockReason = !isSelected && !isWednesday && !isPast && !isBooked
+          const lockReason = !isSelected && !isBooked
             ? getSelectionLockReason(prop, dateStr)
             : "";
 
@@ -2179,15 +2170,7 @@
 
           if (isSelected) btn.classList.add("selected");
 
-          if (isWednesday) {
-            btn.classList.add("disabled");
-            btn.disabled = true;
-            btn.title = "Wednesdays are closed";
-          } else if (isPast) {
-            btn.classList.add("disabled");
-            btn.disabled = true;
-            btn.title = "Unavailable";
-          } else if (isBooked) {
+          if (isBooked) {
             btn.classList.add("booked");
             btn.disabled = true;
             btn.title = "Already booked";
@@ -2243,17 +2226,13 @@
 
       function renderBookedSidebar() {
         const list = $("bookedList");
-        const mine = state.bookings.filter(
-          (b) =>
-            b.truck_id === state.currentUser.id ||
-            b.truck_name?.toLowerCase() === state.currentUser.name.toLowerCase()
-        );
+        const mine = getTruckBookings2027();
 
         $("bookedSubtitle").textContent = `${mine.length} scheduled visit${mine.length === 1 ? "" : "s"}`;
         list.innerHTML = "";
 
         if (!mine.length) {
-          list.innerHTML = '<div class="booked-empty">No upcoming visits scheduled yet.</div>';
+          list.innerHTML = '<div class="booked-empty">No upcoming 2027 visits scheduled yet.</div>';
           return;
         }
 
@@ -2403,7 +2382,6 @@
       }
 
       function bindEvents() {
-        // Login / PIN
         $("truckSelect").addEventListener("change", onTruckChange);
         $("addPinBtn").addEventListener("click", () => {
           $("addPinBtn").classList.add("hidden");
@@ -2419,7 +2397,6 @@
           if (e.key === "Enter") saveNewPin();
         });
 
-        // Header & Navigation
         $("logoHomeLink").addEventListener("click", (e) => {
           e.preventDefault();
           backToBrowse();
@@ -2432,7 +2409,6 @@
         $("themeToggle").addEventListener("click", toggleTheme);
         $("logoutBtn").addEventListener("click", logout);
 
-        // Browse Carousel / Grid
         $("carouselBrowseBtn").addEventListener("click", () => {
           state.browseView = "carousel";
           $("carouselBrowseBtn").classList.add("active");
@@ -2478,7 +2454,6 @@
           if (e.target === e.currentTarget) $("detailsModal").classList.remove("active");
         });
 
-        // Booking Detail View (List vs Calendar Toggle)
         $("backToBrowseBtn").addEventListener("click", backToBrowse);
         $("cancelBookingBtn").addEventListener("click", backToBrowse);
         $("listModeBtn").addEventListener("click", () => {

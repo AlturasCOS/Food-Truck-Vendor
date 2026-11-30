@@ -189,7 +189,7 @@
       color: var(--accent-light);
     }
 
-    /* Login / PIN Screen */
+    /* Login & Registration Screen */
     .login-screen {
       position: fixed;
       inset: 0;
@@ -197,23 +197,25 @@
       display: grid;
       place-items: center;
       padding: 20px;
+      overflow-y: auto;
       background:
         radial-gradient(circle at 20% 0%, rgba(47, 111, 209, 0.22), transparent 28rem),
         var(--bg);
     }
 
     .login-card {
-      width: min(460px, 100%);
-      padding: 40px 34px;
+      width: min(480px, 100%);
+      padding: 36px 32px;
       border: 1px solid var(--border);
       border-radius: var(--radius);
       background: var(--card);
       box-shadow: var(--shadow);
+      margin: auto;
     }
 
     .login-header {
       text-align: center;
-      margin-bottom: 28px;
+      margin-bottom: 24px;
     }
 
     .login-logo {
@@ -240,12 +242,12 @@
     }
 
     .login-section {
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .section-label {
       display: block;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       color: var(--accent-light);
       font-size: 11px;
       font-weight: 800;
@@ -255,8 +257,8 @@
 
     .truck-select, .password-input {
       width: 100%;
-      min-height: 48px;
-      padding: 12px 15px;
+      min-height: 46px;
+      padding: 11px 14px;
       border: 1px solid rgba(120, 168, 255, 0.28);
       border-radius: var(--radius);
       background: var(--surface);
@@ -269,6 +271,56 @@
       outline: none;
       border-color: var(--accent-light);
       box-shadow: 0 0 0 3px rgba(120, 168, 255, 0.12);
+    }
+
+    .file-upload-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 14px;
+      border: 1px dashed rgba(120, 168, 255, 0.42);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .file-upload-box:hover {
+      border-color: var(--accent-light);
+      background: rgba(47, 111, 209, 0.08);
+    }
+
+    .file-upload-box input[type="file"] {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .file-upload-hint {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .register-toggle-wrap {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .link-btn {
+      border: 0;
+      background: transparent;
+      color: var(--accent-light);
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .link-btn:hover {
+      color: var(--success);
     }
 
     .pin-notice {
@@ -1248,7 +1300,7 @@
 </head>
 <body>
 
-  <!-- STEP 1: SUPABASE PIN REGISTRATION / LOGIN -->
+  <!-- STEP 1: SUPABASE PIN REGISTRATION / LOGIN / NEW TRUCK REGISTRATION -->
   <div class="login-screen" id="loginScreen">
     <section class="login-card">
       <div class="login-header">
@@ -1257,32 +1309,76 @@
         <p class="login-subtitle">Alturas Capital Partners • Food Truck Portal</p>
       </div>
 
-      <div class="login-section">
-        <label class="section-label" for="truckSelect">Step 1: Select Your Food Truck</label>
-        <select class="truck-select" id="truckSelect">
-          <option value="">Loading food trucks...</option>
-        </select>
-      </div>
+      <!-- EXISTING TRUCK LOGIN / PIN SETUP VIEW -->
+      <div id="existingTruckFlow">
+        <div class="login-section">
+          <label class="section-label" for="truckSelect">Step 1: Select Your Food Truck</label>
+          <select class="truck-select" id="truckSelect">
+            <option value="">Loading food trucks...</option>
+          </select>
+        </div>
 
-      <!-- Case A: No PIN registered yet -->
-      <div class="login-section hidden" id="noPinSection">
-        <div class="pin-notice" id="noPinNotice">No PIN registered yet.</div>
-        <button class="primary-action submit-btn" style="width:100%;" type="button" id="addPinBtn">Add PIN</button>
+        <!-- Case A: No PIN registered yet -->
+        <div class="login-section hidden" id="noPinSection">
+          <div class="pin-notice" id="noPinNotice">No PIN registered yet.</div>
+          <button class="primary-action submit-btn" style="width:100%;" type="button" id="addPinBtn">Add PIN</button>
 
-        <div id="registerPinFields" class="hidden" style="margin-top: 14px;">
-          <label class="section-label" for="newPinInput">Create PIN (4–8 digits)</label>
-          <input type="password" inputmode="numeric" maxlength="8" class="password-input" id="newPinInput" placeholder="Enter new PIN" style="margin-bottom: 10px;" />
-          <input type="password" inputmode="numeric" maxlength="8" class="password-input" id="confirmPinInput" placeholder="Confirm new PIN" style="margin-bottom: 12px;" />
-          <button class="primary-action submit-btn" style="width:100%;" type="button" id="savePinBtn">Save PIN &amp; Continue</button>
+          <div id="registerPinFields" class="hidden" style="margin-top: 14px;">
+            <label class="section-label" for="newPinInput">Create PIN (4–8 digits)</label>
+            <input type="password" inputmode="numeric" maxlength="8" class="password-input" id="newPinInput" placeholder="Enter new PIN" style="margin-bottom: 10px;" />
+            <input type="password" inputmode="numeric" maxlength="8" class="password-input" id="confirmPinInput" placeholder="Confirm new PIN" style="margin-bottom: 12px;" />
+            <button class="primary-action submit-btn" style="width:100%;" type="button" id="savePinBtn">Save PIN &amp; Continue</button>
+          </div>
+        </div>
+
+        <!-- Case B: Truck already has a PIN -->
+        <div class="login-section hidden" id="hasPinSection">
+          <label class="section-label" for="loginPinInput">Step 2: Enter Your PIN</label>
+          <input type="password" inputmode="numeric" maxlength="8" class="password-input" id="loginPinInput" placeholder="Enter PIN" style="margin-bottom: 12px;" />
+          <button class="primary-action" style="width:100%;" type="button" id="loginBtn">Login</button>
+        </div>
+
+        <div class="register-toggle-wrap">
+          New vendor? <button type="button" class="link-btn" id="openRegisterFormBtn">Register your food truck here</button>
         </div>
       </div>
 
-      <!-- Case B: Truck already has a PIN -->
-      <div class="login-section hidden" id="hasPinSection">
-        <label class="section-label" for="loginPinInput">Step 2: Enter Your PIN</label>
-        <input type="password" inputmode="numeric" maxlength="8" class="password-input" id="loginPinInput" placeholder="Enter PIN" style="margin-bottom: 12px;" />
-        <button class="primary-action" style="width:100%;" type="button" id="loginBtn">Login</button>
-      </div>
+      <!-- NEW FOOD TRUCK REGISTRATION FORM -->
+      <form id="registerTruckForm" class="hidden" novalidate>
+        <div class="login-section">
+          <label class="section-label" for="regTruckName">Food Truck Name *</label>
+          <input type="text" class="password-input" id="regTruckName" placeholder="e.g. Mile High Tacos" required />
+        </div>
+
+        <div class="login-section">
+          <label class="section-label" for="regEmail">Email Address *</label>
+          <input type="email" class="password-input" id="regEmail" placeholder="vendor@example.com" required />
+        </div>
+
+        <div class="login-section">
+          <label class="section-label" for="regPhone">Phone Number *</label>
+          <input type="tel" class="password-input" id="regPhone" placeholder="(719) 555-0199" required />
+        </div>
+
+        <div class="login-section">
+          <label class="section-label" for="regMenuFile">Upload Menu *</label>
+          <label class="file-upload-box" for="regMenuFile">
+            <input type="file" id="regMenuFile" accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/*" required />
+            <span class="file-upload-hint" id="regMenuFileName">Accepted: PDF, JPG, PNG, or WebP (max 10 MB)</span>
+          </label>
+        </div>
+
+        <div class="login-section">
+          <label class="section-label" for="regPin">Create Login PIN (4–8 digits) *</label>
+          <input type="password" inputmode="numeric" maxlength="8" class="password-input" id="regPin" placeholder="Enter 4–8 digit PIN" style="margin-bottom: 10px;" required />
+          <input type="password" inputmode="numeric" maxlength="8" class="password-input" id="regPinConfirm" placeholder="Confirm PIN" required />
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 10px;">
+          <button type="button" class="btn btn-secondary" id="backToLoginBtn">Back</button>
+          <button type="submit" class="primary-action submit-btn" id="submitRegisterTruckBtn">Register &amp; Enter</button>
+        </div>
+      </form>
 
       <div class="status-line" id="loginStatus" role="status" aria-live="polite"></div>
     </section>
@@ -1473,6 +1569,7 @@
       const THEME_STORAGE_KEY = "acp-theme-preference";
       const BOOKING_YEAR = 2027;
       const DEFAULT_ANNUAL_QUOTA = 5;
+      const MENU_BUCKET = "truck-menus";
 
       // 3 Active Properties for 2027 (Space Center & Newport removed)
       const PROPERTIES = [
@@ -1586,7 +1683,7 @@
       }
 
       // ==========================================
-      // 1. SUPABASE PIN AUTH
+      // 1. SUPABASE PIN AUTH & NEW TRUCK REGISTRATION
       // ==========================================
       async function loadTrucks() {
         const select = $("truckSelect");
@@ -1627,6 +1724,117 @@
         } else {
           $("noPinNotice").textContent = `${truck.name} does not have a PIN yet. Click below to register one.`;
           $("noPinSection").classList.remove("hidden");
+        }
+      }
+
+      function toggleRegisterForm(show) {
+        setLoginStatus("");
+        if (show) {
+          $("existingTruckFlow").classList.add("hidden");
+          $("registerTruckForm").classList.remove("hidden");
+          $("regTruckName").focus();
+        } else {
+          $("registerTruckForm").classList.add("hidden");
+          $("existingTruckFlow").classList.remove("hidden");
+          $("registerTruckForm").reset();
+          $("regMenuFileName").textContent = "Accepted: PDF, JPG, PNG, or WebP (max 10 MB)";
+        }
+      }
+
+      async function handleNewTruckRegistration(e) {
+        e.preventDefault();
+
+        const name = $("regTruckName").value.trim();
+        const email = $("regEmail").value.trim();
+        const phone = $("regPhone").value.trim();
+        const file = $("regMenuFile").files[0];
+        const pin = $("regPin").value.trim();
+        const pinConfirm = $("regPinConfirm").value.trim();
+
+        if (!name) {
+          setLoginStatus("Please enter your food truck name.", "error");
+          return;
+        }
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          setLoginStatus("Please enter a valid email address.", "error");
+          return;
+        }
+        if (!phone) {
+          setLoginStatus("Please enter a phone number.", "error");
+          return;
+        }
+        if (!file) {
+          setLoginStatus("Please upload your menu file.", "error");
+          return;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+          setLoginStatus("Menu file must be 10 MB or smaller.", "error");
+          return;
+        }
+        if (!/^\d{4,8}$/.test(pin)) {
+          setLoginStatus("PIN must be 4 to 8 numbers.", "error");
+          return;
+        }
+        if (pin !== pinConfirm) {
+          setLoginStatus("PINs do not match.", "error");
+          return;
+        }
+
+        const submitBtn = $("submitRegisterTruckBtn");
+        submitBtn.disabled = true;
+        setLoginStatus("Uploading menu to Supabase...");
+
+        try {
+          const ext = (file.name.split(".").pop() || "pdf").toLowerCase();
+          const safeSlug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "truck";
+          const filePath = `${safeSlug}-${Date.now()}.${ext}`;
+
+          const { error: uploadError } = await db.storage
+            .from(MENU_BUCKET)
+            .upload(filePath, file, { contentType: file.type, upsert: false });
+
+          if (uploadError) {
+            throw new Error("Menu upload failed: " + uploadError.message);
+          }
+
+          const { data: publicUrlData } = db.storage
+            .from(MENU_BUCKET)
+            .getPublicUrl(filePath);
+          const menuUrl = publicUrlData?.publicUrl || "";
+
+          setLoginStatus("Registering food truck...");
+
+          const { data: createdRows, error: rpcError } = await db.rpc("register_new_food_truck", {
+            p_name: name,
+            p_email: email,
+            p_phone: phone,
+            p_menu_url: menuUrl,
+            p_pin: pin
+          });
+
+          if (rpcError) {
+            throw new Error(rpcError.message);
+          }
+
+          const newTruck = Array.isArray(createdRows) ? createdRows[0] : createdRows;
+          if (!newTruck) {
+            throw new Error("Registration succeeded, but truck record was not returned.");
+          }
+
+          await loadTrucks();
+          state.currentUser = state.trucks.find((t) => t.id === newTruck.id) || {
+            id: newTruck.id,
+            name: newTruck.name,
+            annual_quota: newTruck.annual_quota || DEFAULT_ANNUAL_QUOTA,
+            has_pin: true
+          };
+
+          toggleRegisterForm(false);
+          await enterPortal();
+        } catch (err) {
+          setLoginStatus(err.message || "Could not register food truck.", "error");
+        } finally {
+          submitBtn.disabled = false;
         }
       }
 
@@ -1714,6 +1922,7 @@
         $("mainLayout").classList.add("hidden");
         $("appHeader").classList.add("hidden");
         $("loginScreen").classList.remove("hidden");
+        toggleRegisterForm(false);
         $("truckSelect").value = "";
         onTruckChange();
       }
@@ -2107,7 +2316,6 @@
           const dt = new Date(year, month, day);
           const dow = dt.getDay();
 
-          // Block weekends only (0 = Sun, 6 = Sat); all weekdays Mon-Fri open
           if (dow === 0 || dow === 6) continue;
 
           const dateStr = toDateKey(dt);
@@ -2383,6 +2591,14 @@
 
       function bindEvents() {
         $("truckSelect").addEventListener("change", onTruckChange);
+        $("openRegisterFormBtn").addEventListener("click", () => toggleRegisterForm(true));
+        $("backToLoginBtn").addEventListener("click", () => toggleRegisterForm(false));
+        $("regMenuFile").addEventListener("change", (e) => {
+          const f = e.target.files[0];
+          $("regMenuFileName").textContent = f ? `Selected: ${f.name}` : "Accepted: PDF, JPG, PNG, or WebP (max 10 MB)";
+        });
+        $("registerTruckForm").addEventListener("submit", handleNewTruckRegistration);
+
         $("addPinBtn").addEventListener("click", () => {
           $("addPinBtn").classList.add("hidden");
           $("registerPinFields").classList.remove("hidden");
